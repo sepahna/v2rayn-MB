@@ -60,7 +60,7 @@ public partial class SubEditViewModel : MyReactiveObject, ICloseable
     {
         if (FreeSubscription.IsFree(SelectedSource.Id))
         {
-            FreeSubscription.Pin(SelectedSource);
+            return;
         }
 
         var remarks = SelectedSource.Remarks;

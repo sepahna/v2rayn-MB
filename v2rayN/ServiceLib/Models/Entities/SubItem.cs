@@ -9,6 +9,9 @@ public class SubItem
 
     public string Url { get; set; }
 
+    [Ignore, JsonIgnore]
+    public string DisplayUrl => FreeSubscription.IsFree(Id) ? string.Empty : Url;
+
     public string MoreUrl { get; set; }
 
     public bool Enabled { get; set; } = true;

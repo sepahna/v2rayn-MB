@@ -240,14 +240,16 @@ public partial class ProfilesViewModel : MyReactiveObject
         {
             await AddSubscriptionAsync();
         });
+        var canEditSubscription = this.WhenAnyValue(x => x.SelectedSub,
+            sub => sub != null && !sub.Id.IsNullOrEmpty() && !FreeSubscription.IsFree(sub.Id));
         EditSubCmd = ReactiveCommand.CreateFromTask(async () =>
         {
             await EditSubAsync(false);
-        });
+        }, canEditSubscription);
         DeleteSubCmd = ReactiveCommand.CreateFromTask(async () =>
         {
             await DeleteSubAsync();
-        });
+        }, canEditSubscription);
 
         #endregion WhenAnyValue && ReactiveCommand
 

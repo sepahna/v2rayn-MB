@@ -56,7 +56,7 @@
                         Header="{x:Static resx:ResUI.LvRemarks}" />
                     <DataGridTextColumn
                         Width="*"
-                        Binding="{Binding Url}"
+                        Binding="{Binding DisplayUrl}"
                         Header="{x:Static resx:ResUI.LvUrl}" />
                     <DataGridCheckBoxColumn
                         Width="100"

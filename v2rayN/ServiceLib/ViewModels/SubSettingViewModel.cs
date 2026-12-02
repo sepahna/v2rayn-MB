@@ -24,7 +24,7 @@ public partial class SubSettingViewModel : MyReactiveObject
 
         var canEditRemove = this.WhenAnyValue(
            x => x.SelectedSource,
-           selectedSource => selectedSource != null && !selectedSource.Id.IsNullOrEmpty());
+           selectedSource => selectedSource != null && !selectedSource.Id.IsNullOrEmpty() && !FreeSubscription.IsFree(selectedSource.Id));
 
         SubAddCmd = ReactiveCommand.CreateFromTask(async () =>
         {
@@ -40,7 +40,10 @@ public partial class SubSettingViewModel : MyReactiveObject
         }, canEditRemove);
         SubShareCmd = ReactiveCommand.CreateFromTask(async () =>
         {
-            await ShareSubInteraction.HandleSafe(SelectedSource?.Url);
+            if (SelectedSource is not null && !FreeSubscription.IsFree(SelectedSource.Id))
+            {
+                await ShareSubInteraction.HandleSafe(SelectedSource.Url);
+            }
         }, canEditRemove);
 
         _ = Init();
@@ -68,7 +71,7 @@ public partial class SubSettingViewModel : MyReactiveObject
         else
         {
             item = await AppManager.Instance.GetSubItem(SelectedSource?.Id);
-            if (item is null)
+            if (item is null || FreeSubscription.IsFree(item.Id))
             {
                 return;
             }
