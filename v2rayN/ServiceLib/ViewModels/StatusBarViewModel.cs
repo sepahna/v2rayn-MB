@@ -126,6 +126,9 @@ public partial class StatusBarViewModel : MyReactiveObject
     public partial string HomeTrafficText { get; set; }
 
     [Reactive]
+    public partial string HomeTrafficBreakdown { get; set; }
+
+    [Reactive]
     public partial int HomeWaveVersion { get; set; }
 
     public double[] HomeDownloadWave { get; private set; } = [];

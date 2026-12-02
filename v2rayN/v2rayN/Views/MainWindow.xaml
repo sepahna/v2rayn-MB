@@ -281,6 +281,9 @@
                                             Kind="MenuDown" />
                                     </StackPanel>
                                 </MenuItem.Header>
+                                <MenuItem x:Name="menuImportGuide" Header="Import configuration / راهنمای کانفیگ" Click="ImportGuide_Click" />
+                                <MenuItem x:Name="menuSubscriptionGuide" Header="Import subscription / راهنمای اشتراک" Click="SubscriptionGuide_Click" />
+                                <Separator />
                                 <MenuItem x:Name="menuCheckUpdate" Header="{x:Static resx:ResUI.menuCheckUpdate}" />
                                 <Separator Margin="-40,5" />
                             </MenuItem>
