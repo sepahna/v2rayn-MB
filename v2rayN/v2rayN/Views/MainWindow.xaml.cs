@@ -69,11 +69,9 @@ public partial class MainWindow
         PreviewKeyDown += MainWindow_PreviewKeyDown;
         menuSettingsSetUWP.Click += MenuSettingsSetUWP_Click;
         menuSiteHome.Click += (_, _) => OpenBaraniUrl(Global.SiteUrl);
-        menuSiteBuy.Click += (_, _) => OpenBaraniUrl(Global.SitePlansUrl);
-        menuSiteChannel.Click += (_, _) => OpenBaraniUrl(Global.SiteChannelUrl);
-        menuSiteVideo.Click += (_, _) => OpenBaraniUrl(Global.SiteVideoUrl);
         menuSiteTicket.Click += (_, _) => OpenBaraniUrl(Global.SiteTicketsUrl);
-        btnSiteBuy.Click += (_, _) => OpenBaraniUrl(Global.SitePlansUrl);
+        btnSiteBuy.Click += (_, _) => OpenBaraniUrl("https://mbarani.ir/plans#6");
+        btnSiteAccount.Click += (_, _) => OpenBaraniUrl("https://mbarani.ir/account");
         btnSiteChannel.Click += (_, _) => OpenBaraniUrl(Global.SiteChannelUrl);
         btnSiteVideo.Click += (_, _) => OpenBaraniUrl(Global.SiteVideoUrl);
         menuClose.Click += MenuClose_Click;
@@ -448,6 +446,7 @@ public partial class MainWindow
     private void SidebarToggle_Click(object sender, RoutedEventArgs e)
     {
         sidebar.Width = sidebarToggle.IsChecked == true ? 210 : 64;
+        baraniLinks.Columns = sidebarToggle.IsChecked == true ? 3 : 1;
     }
 
     private bool _logOpen;

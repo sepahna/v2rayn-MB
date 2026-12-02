@@ -151,6 +151,7 @@ public partial class StatusBarViewModel : MyReactiveObject
     private long _lastUp;
     private long _sessionUpKb;
     private long _sessionDownKb;
+    public double HomeDownloadShare => _sessionDownKb + _sessionUpKb > 0 ? (double)_sessionDownKb / (_sessionDownKb + _sessionUpKb) : 0;
     private readonly List<double> _downWave = [];
     private readonly List<double> _upWave = [];
 

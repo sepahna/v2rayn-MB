@@ -47,23 +47,39 @@ public partial class HomeLineView
     {
         if (sender is not System.Windows.Controls.Button b || !int.TryParse(b.Tag?.ToString(), out var index)) return;
         FrameworkElement[] slides = [liveSlide, speedSlide, monitorSlide, trafficSlide];
-        for (var i = 0; i < slides.Length; i++) slides[i].Visibility = i == index ? Visibility.Visible : Visibility.Collapsed;
+        if (index < 0 || index >= slides.Length) return;
+        System.Windows.Controls.Button[] indicators = [indicator0, indicator1, indicator2, indicator3];
+        for (var i = 0; i < slides.Length; i++)
+        {
+            slides[i].Visibility = i == index ? Visibility.Visible : Visibility.Collapsed;
+            indicators[i].ApplyTemplate();
+            if (indicators[i].Template.FindName("line", indicators[i]) is System.Windows.Controls.Border line)
+            {
+                line.Width = i == index ? 30 : 10;
+                line.Background = new SolidColorBrush(i == index ? DownloadColor : Color.FromRgb(85,85,91));
+            }
+        }
+        slides[index].BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0.65, 1, TimeSpan.FromMilliseconds(140)));
+        if (index == 0) DrawWave();
     }
 
     private async void Monitor_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not System.Windows.Controls.Button button) return;
         button.IsEnabled = false;
-        try { monitorResult.Text = await MeasureConnectionAsync(); }
+        try { monitorResult.Text = await MeasureConnectionAsync(true); }
         catch { monitorResult.Text = "Check failed"; }
         finally { button.IsEnabled = true; }
     }
 
-    private async Task<string> MeasureConnectionAsync()
+    private async Task<string> MeasureConnectionAsync(bool showBars = false)
     {
         var proxy = new System.Net.WebProxy($"socks5://{Global.Loopback}:{AppManager.Instance.GetLocalPort(EInboundProtocol.socks)}");
         var values = new List<int>();
-        for (int i = 0; i < 4; i++) { var ms = await ConnectionHandler.GetRealPingTime(proxy); if (ms > 0) values.Add(ms); }
+        if (showBars) monitorBars.Children.Clear();
+        for (int i = 0; i < 4; i++) { var ms = await ConnectionHandler.GetRealPingTime(proxy); if (ms > 0) values.Add(ms);
+            if (showBars) monitorBars.Children.Add(new System.Windows.Controls.Border { Margin = new Thickness(2), CornerRadius = new CornerRadius(3), Background = new SolidColorBrush(ms > 0 ? Color.FromRgb(53,168,113) : DownloadColor), Height = ms > 0 ? Math.Clamp(24-ms/40d,7,24) : 24, VerticalAlignment = VerticalAlignment.Bottom });
+        }
         if (values.Count == 0) return "Proxy unreachable • 4/4 checks failed";
         var jitter = values.Count > 1 ? values.Zip(values.Skip(1), (a,b) => Math.Abs(a-b)).Average().ToString("F0") + " ms" : "—";
         return $"Latency {values.Average():F0} ms | Jitter {jitter} | Failed HTTP checks {4-values.Count}/4";
@@ -73,6 +89,8 @@ public partial class HomeLineView
     {
         testButton.IsEnabled = false;
         speedResult.Text = "Testing proxy…";
+        speedValue.Text = "—";
+        speedArc.Data = null;
         try
         {
             var ping = await MeasureConnectionAsync();
@@ -85,10 +103,22 @@ public partial class HomeLineView
             using var reply = await client.PostAsync("https://speed.cloudflare.com/__up", body);
             reply.EnsureSuccessStatusCode();
             var up = 8d / Math.Max(sw.Elapsed.TotalSeconds, .001);
-            speedResult.Text = $"{ping}\n↓ {down:F1} Mbps | ↑ {up:F1} Mbps";
+            speedValue.Text = $"{down:F1}";
+            speedArc.Data = Arc(52,61,43,145,Math.Clamp(down/100d,0,1)*250);
+            speedResult.Text = $"{ping}\n↑ {up:F1} Mbps";
         }
         catch { speedResult.Text = "Test failed — check proxy connection"; }
         finally { testButton.IsEnabled = true; }
+    }
+
+    private static Geometry? Arc(double x, double y, double radius, double start, double sweep)
+    {
+        if (sweep <= 0) return null;
+        sweep = Math.Min(359.9,sweep);
+        Point At(double angle) => new(x + radius*Math.Cos(angle*Math.PI/180), y + radius*Math.Sin(angle*Math.PI/180));
+        var figure = new PathFigure { StartPoint = At(start) };
+        figure.Segments.Add(new ArcSegment(At(start+sweep),new Size(radius,radius),0,sweep>180,SweepDirection.Clockwise,true));
+        return new PathGeometry(new[] { figure });
     }
 
     private void OnIpClick(object sender, MouseButtonEventArgs e)
@@ -99,6 +129,8 @@ public partial class HomeLineView
 
     private void DrawWave()
     {
+        if (ViewModel != null) trafficArc.Data = Arc(45,45,38,-90,360*ViewModel.HomeDownloadShare);
+        if (!wave.IsVisible) return;
         wave.Children.Clear();
         if (ViewModel == null || wave.ActualWidth < 2)
         {
@@ -160,7 +192,7 @@ public partial class HomeLineView
 
         wave.Children.Add(new ShapePath
         {
-            Fill = new SolidColorBrush(Color.FromArgb(0x29, color.R, color.G, color.B)),
+            Fill = new LinearGradientBrush(Color.FromArgb(0x55, color.R, color.G, color.B), Color.FromArgb(0, color.R, color.G, color.B), 90),
             Data = new PathGeometry(new[] { fill })
         });
         wave.Children.Add(new ShapePath

@@ -38,8 +38,8 @@
         Style="{StaticResource MaterialDesignEmbeddedDialogHost}">
         <Grid>
             <DockPanel>
-                <DockPanel x:Name="sidebar" DockPanel.Dock="Left" Width="64" Background="#19191C" LastChildFill="True">
-                    <ToggleButton x:Name="sidebarToggle" DockPanel.Dock="Top" Content="☰" Height="42" Click="SidebarToggle_Click" ToolTip="Menu" />
+                <DockPanel x:Name="sidebar" DockPanel.Dock="Left" Width="210" Background="#19191C" LastChildFill="True">
+                    <ToggleButton x:Name="sidebarToggle" DockPanel.Dock="Top" IsChecked="True" Height="42" Click="SidebarToggle_Click" ToolTip="Menu"><materialDesign:PackIcon Kind="Menu" Width="22" Height="22"/></ToggleButton>
                     <ToolBarTray Orientation="Vertical">
                     <ToolBar
                         HorizontalAlignment="Stretch"
@@ -54,12 +54,12 @@
                                         <materialDesign:PackIcon
                                             Margin="{StaticResource MarginRight8}"
                                             VerticalAlignment="Center"
-                                            Kind="Plus" />
+                                            Kind="Server" />
                                         <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.menuServers}"  Visibility="{Binding IsChecked, ElementName=sidebarToggle, Converter={StaticResource BoolToVisConverter}}" />
                                         <materialDesign:PackIcon
                                             Margin="{StaticResource MarginLeft8}"
                                             VerticalAlignment="Center"
-                                            Kind="MenuDown" />
+                                            Kind="ChevronDown" />
                                     </StackPanel>
                                 </MenuItem.Header>
                                 <MenuItem
@@ -157,12 +157,12 @@
                                         <materialDesign:PackIcon
                                             Margin="{StaticResource MarginRight8}"
                                             VerticalAlignment="Center"
-                                            Kind="BookClockOutline" />
+                                            Kind="LayersOutline" />
                                         <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.menuSubscription}"  Visibility="{Binding IsChecked, ElementName=sidebarToggle, Converter={StaticResource BoolToVisConverter}}" />
                                         <materialDesign:PackIcon
                                             Margin="{StaticResource MarginLeft8}"
                                             VerticalAlignment="Center"
-                                            Kind="MenuDown" />
+                                            Kind="ChevronDown" />
                                     </StackPanel>
                                 </MenuItem.Header>
                                 <MenuItem
@@ -196,12 +196,12 @@
                                         <materialDesign:PackIcon
                                             Margin="{StaticResource MarginRight8}"
                                             VerticalAlignment="Center"
-                                            Kind="SettingsOutline" />
+                                            Kind="CogOutline" />
                                         <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.menuSetting}"  Visibility="{Binding IsChecked, ElementName=sidebarToggle, Converter={StaticResource BoolToVisConverter}}" />
                                         <materialDesign:PackIcon
                                             Margin="{StaticResource MarginLeft8}"
                                             VerticalAlignment="Center"
-                                            Kind="MenuDown" />
+                                            Kind="ChevronDown" />
                                     </StackPanel>
                                 </MenuItem.Header>
                                 <MenuItem
@@ -273,12 +273,12 @@
                                         <materialDesign:PackIcon
                                             Margin="{StaticResource MarginRight8}"
                                             VerticalAlignment="Center"
-                                            Kind="DotsHorizontal" />
+                                            Kind="DotsHorizontal" /><TextBlock Text="Other" VerticalAlignment="Center" Visibility="{Binding IsChecked, ElementName=sidebarToggle, Converter={StaticResource BoolToVisConverter}}" />
                                         
                                         <materialDesign:PackIcon
                                             Margin="{StaticResource MarginLeft8}"
                                             VerticalAlignment="Center"
-                                            Kind="MenuDown" />
+                                            Kind="ChevronDown" />
                                     </StackPanel>
                                 </MenuItem.Header>
                                 <MenuItem x:Name="menuImportGuide" Header="Import configuration / راهنمای کانفیگ" Click="ImportGuide_Click" />
@@ -306,77 +306,14 @@
                             </MenuItem>
                         </Menu>
                         <Separator />
-                        <Menu Margin="0,1" Style="{StaticResource ToolbarMenu}">
-                            <MenuItem
-                                x:Name="menuPromotion"
-                                Padding="{StaticResource MarginLeftRight8}"
-                                AutomationProperties.Name="{x:Static resx:ResUI.menuPromotion}">
-                                <MenuItem.Header>
-                                    <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon
-                                            Margin="{StaticResource MarginRight8}"
-                                            VerticalAlignment="Center"
-                                            Kind="Web" />
-                                        <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.menuPromotion}"  Visibility="{Binding IsChecked, ElementName=sidebarToggle, Converter={StaticResource BoolToVisConverter}}" />
-                                        <materialDesign:PackIcon
-                                            Margin="{StaticResource MarginLeft8}"
-                                            VerticalAlignment="Center"
-                                            Kind="MenuDown" />
-                                    </StackPanel>
-                                </MenuItem.Header>
-                                <MenuItem
-                                    x:Name="menuSiteHome"
-                                    Height="{StaticResource MenuItemHeight}"
-                                    Header="{x:Static resx:ResUI.menuSiteHome}" />
-                                <MenuItem
-                                    x:Name="menuSiteBuy"
-                                    Height="{StaticResource MenuItemHeight}"
-                                    Header="{x:Static resx:ResUI.menuSiteBuy}" />
-                                <MenuItem
-                                    x:Name="menuSiteChannel"
-                                    Height="{StaticResource MenuItemHeight}"
-                                    Header="{x:Static resx:ResUI.menuSiteChannel}" />
-                                <MenuItem
-                                    x:Name="menuSiteVideo"
-                                    Height="{StaticResource MenuItemHeight}"
-                                    Header="{x:Static resx:ResUI.menuSiteVideo}" />
-                                <MenuItem
-                                    x:Name="menuSiteTicket"
-                                    Height="{StaticResource MenuItemHeight}"
-                                    Header="{x:Static resx:ResUI.menuSiteTicket}" />
-                            </MenuItem>
-                        </Menu>
-                        <Button
-                            x:Name="btnSiteBuy" Visibility="Collapsed"
-                            Width="36"
-                            Height="36"
-                            Margin="{StaticResource MarginLeftRight4}"
-                            Padding="0"
-                            ToolTip="{x:Static resx:ResUI.menuSiteBuy}"
-                            Style="{StaticResource MaterialDesignIconForegroundButton}">
-                            <materialDesign:PackIcon Kind="CartOutline" />
-                        </Button>
-                        <Button
-                            x:Name="btnSiteChannel" Visibility="Collapsed"
-                            Width="36"
-                            Height="36"
-                            Margin="{StaticResource MarginLeftRight4}"
-                            Padding="0"
-                            ToolTip="{x:Static resx:ResUI.menuSiteChannel}"
-                            Style="{StaticResource MaterialDesignIconForegroundButton}">
-                            <materialDesign:PackIcon Kind="Broadcast" />
-                        </Button>
-                        <Button
-                            x:Name="btnSiteVideo" Visibility="Collapsed"
-                            Width="36"
-                            Height="36"
-                            Margin="{StaticResource MarginLeftRight4}"
-                            Padding="0"
-                            ToolTip="{x:Static resx:ResUI.menuSiteVideo}"
-                            Style="{StaticResource MaterialDesignIconForegroundButton}">
-                            <materialDesign:PackIcon Kind="PlayCircleOutline" />
-                        </Button>
-                        <Separator />
+                        <UniformGrid x:Name="baraniLinks" Columns="3" Margin="4,8" HorizontalAlignment="Stretch">
+<Button x:Name="menuSiteHome" ToolTip="Home" AutomationProperties.Name="Home" Margin="3" Height="36" Padding="0" Background="#232327" BorderBrush="#343439" BorderThickness="1" Foreground="#E6E6EB"><materialDesign:PackIcon Kind="HomeOutline" Width="20" Height="20"/></Button>
+<Button x:Name="btnSiteChannel" ToolTip="Channel" AutomationProperties.Name="Channel" Margin="3" Height="36" Padding="0" Background="#232327" BorderBrush="#343439" BorderThickness="1" Foreground="#E6E6EB"><materialDesign:PackIcon Kind="Broadcast" Width="20" Height="20"/></Button>
+<Button x:Name="menuSiteTicket" ToolTip="Support" AutomationProperties.Name="Support" Margin="3" Height="36" Padding="0" Background="#232327" BorderBrush="#343439" BorderThickness="1" Foreground="#E6E6EB"><materialDesign:PackIcon Kind="Headset" Width="20" Height="20"/></Button>
+<Button x:Name="btnSiteVideo" ToolTip="Video" AutomationProperties.Name="Video" Margin="3" Height="36" Padding="0" Background="#232327" BorderBrush="#343439" BorderThickness="1" Foreground="#E6E6EB"><materialDesign:PackIcon Kind="PlayCircleOutline" Width="20" Height="20"/></Button>
+<Button x:Name="btnSiteBuy" ToolTip="Buy" AutomationProperties.Name="Buy" Margin="3" Height="36" Padding="0" Background="#232327" BorderBrush="#343439" BorderThickness="1" Foreground="#E6E6EB"><materialDesign:PackIcon Kind="CartOutline" Width="20" Height="20"/></Button>
+<Button x:Name="btnSiteAccount" ToolTip="Account" AutomationProperties.Name="Account" Margin="3" Height="36" Padding="0" Background="#232327" BorderBrush="#343439" BorderThickness="1" Foreground="#E6E6EB"><materialDesign:PackIcon Kind="AccountCircleOutline" Width="20" Height="20"/></Button>
+</UniformGrid><Separator />
                         <Menu Margin="0,1" Style="{StaticResource ToolbarMenu}">
                             <MenuItem
                                 x:Name="menuClose"
