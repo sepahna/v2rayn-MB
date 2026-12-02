@@ -54,6 +54,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
         }
 
         var models = CoreInfoManager.Instance.GetCheckUpdateCoreTypes()
+                        .Where(t => t != _v2rayN)
                         .Select(t => GetCheckUpdateModel(t))
                         .ToList();
 
@@ -116,7 +117,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
     {
         _config.CheckUpdateItem.SelectedCoreTypes =
             CheckUpdateModels.Where(t => t.IsSelected == true)
-                            .Select(t => t.CoreTypeForStorage)
+                            .Select(t => t.CoreTypeForStorage).Append(_v2rayN.ToString())
                             .ToList();
 
         _config.CheckUpdateItem.CheckPreReleaseCoreTypes =
@@ -355,7 +356,7 @@ public partial class CheckUpdateViewModel : MyReactiveObject
     {
         foreach (var item in _lstUpdated)
         {
-            if (item.FileName.IsNullOrEmpty() || item.IsGeoFile)
+            if (item.FileName.IsNullOrEmpty() || item.IsGeoFile || item.CoreType == _v2rayN)
             {
                 continue;
             }

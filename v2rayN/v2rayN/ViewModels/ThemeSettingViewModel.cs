@@ -24,8 +24,8 @@ public partial class ThemeSettingViewModel : MyReactiveObject
     {
         _config = AppManager.Instance.Config;
 
-        _config.UiItem.CurrentTheme = nameof(ETheme.Dark);
-        _config.UiItem.ColorPrimaryName = "red";
+        if (string.IsNullOrEmpty(_config.UiItem.CurrentTheme)) _config.UiItem.CurrentTheme = nameof(ETheme.Dark);
+        if (string.IsNullOrEmpty(_config.UiItem.ColorPrimaryName)) _config.UiItem.ColorPrimaryName = "red";
         RegisterSystemColorSet(_config, ModifyTheme);
 
         BindingUI();
@@ -126,6 +126,10 @@ public partial class ThemeSettingViewModel : MyReactiveObject
         var theme = _paletteHelper.GetTheme();
         theme.SetBaseTheme(baseTheme);
         _paletteHelper.SetTheme(theme);
+        bool light = baseTheme == BaseTheme.Light || (baseTheme == BaseTheme.Inherit && SystemParameters.WindowGlassColor.R > 180);
+        string[] keys = ["BaraniBase","BaraniSidebar","BaraniSurface","BaraniCard","BaraniBorder","BaraniText"];
+        string[] colors = light ? ["#F4F4F6","#ECECEF","#FFFFFF","#F8F8FA","#D9D9DF","#202026"] : ["#141416","#18181B","#1C1C20","#202024","#2C2C31","#EEEEF2"];
+        for (int i=0;i<keys.Length;i++) Application.Current.Resources[keys[i]] = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(colors[i]));
 
         WindowsUtils.SetDarkBorder(Application.Current.MainWindow, CurrentTheme);
     }

@@ -106,6 +106,7 @@ public sealed class AppManager
         StartupDiagnostic("STEP 5: SQLITE TABLE CREATION BEGIN");
         SQLiteHelper.Instance.CreateTable<SubItem>(); StartupDiagnostic("SQLITE: SubItem OK");
         SQLiteHelper.Instance.CreateTable<ProfileItem>(); StartupDiagnostic("SQLITE: ProfileItem OK");
+        SQLiteHelper.Instance.CreateTable<DailyTrafficItem>();
         SQLiteHelper.Instance.CreateTable<ServerStatItem>(); StartupDiagnostic("SQLITE: ServerStatItem OK");
         SQLiteHelper.Instance.CreateTable<RoutingItem>(); StartupDiagnostic("SQLITE: RoutingItem OK");
         SQLiteHelper.Instance.CreateTable<ProfileExItem>(); StartupDiagnostic("SQLITE: ProfileExItem OK");
@@ -193,6 +194,7 @@ public sealed class AppManager
             await StatisticsManager.Instance.SaveTo();
             await CoreManager.Instance.CoreStop();
             StatisticsManager.Instance.Close();
+            await DailyTrafficManager.Instance.Flush();
 
             Logging.SaveLog("AppExitAsync End");
         }

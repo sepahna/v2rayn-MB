@@ -20,6 +20,7 @@ public class StatisticsManager
         _config = config;
         _updateFunc = updateFunc;
         await InitData();
+        await DailyTrafficManager.Instance.Init();
 
         if (config.GuiItem.EnableStatistics || config.GuiItem.DisplayRealTimeSpeed || updateFunc != null)
         {
@@ -44,6 +45,7 @@ public class StatisticsManager
     public async Task ClearAllServerStatistics()
     {
         await SQLiteHelper.Instance.ExecuteAsync($"delete from ServerStatItem ");
+        await DailyTrafficManager.Instance.Clear();
         _serverStatItem = null;
         _lstServerStat = [];
     }
@@ -99,6 +101,7 @@ public class StatisticsManager
 
     private async Task UpdateServerStatHandler(ServerSpeedItem server)
     {
+        await DailyTrafficManager.Instance.Record(server.ProxyDown, server.ProxyUp);
         await UpdateServerStat(server);
     }
 

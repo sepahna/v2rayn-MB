@@ -19,6 +19,12 @@
             <system:Double x:Key="StdFontSize1">13</system:Double>
             <system:Double x:Key="StdFontSize-1">11</system:Double>
 
+            <SolidColorBrush x:Key="BaraniBase" Color="#141416"/>
+            <SolidColorBrush x:Key="BaraniSidebar" Color="#18181B"/>
+            <SolidColorBrush x:Key="BaraniSurface" Color="#1C1C20"/>
+            <SolidColorBrush x:Key="BaraniCard" Color="#202024"/>
+            <SolidColorBrush x:Key="BaraniBorder" Color="#2C2C31"/>
+            <SolidColorBrush x:Key="BaraniText" Color="#EEEEF2"/>
             <conv:InverseBooleanConverter x:Key="InverseBooleanConverter" />
             <Thickness
                 x:Key="Margin4"
@@ -147,8 +153,8 @@
                 x:Key="DefDataGrid"
                 BasedOn="{StaticResource MaterialDesignDataGrid}"
                 TargetType="{x:Type DataGrid}">
-                <Setter Property="HorizontalGridLinesBrush" Value="#303035" />
-                <Setter Property="VerticalGridLinesBrush" Value="#303035" />
+                <Setter Property="Background" Value="{DynamicResource BaraniSurface}"/><Setter Property="RowBackground" Value="{DynamicResource BaraniSurface}"/><Setter Property="AlternatingRowBackground" Value="{DynamicResource BaraniSurface}"/><Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource BaraniBorder}" />
+                <Setter Property="VerticalGridLinesBrush" Value="{DynamicResource BaraniBorder}" />
                 <Setter Property="FontSize" Value="{DynamicResource StdFontSize}" />
             </Style>
             <Style
@@ -214,7 +220,7 @@
                 <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
                 <Setter Property="TextOptions.TextHintingMode" Value="Fixed" />
                 <Setter Property="TextElement.Foreground" Value="{DynamicResource MaterialDesignBody}" />
-                <Setter Property="Background" Value="#141416" />
+                <Setter Property="Background" Value="{DynamicResource BaraniBase}" />
                 <Setter Property="TextElement.FontFamily" Value="{x:Static conv:MaterialDesignFonts.MyFont}" />
                 <Setter Property="FontFamily" Value="{x:Static conv:MaterialDesignFonts.MyFont}" />
                 <Setter Property="ResizeMode" Value="CanResize" />
@@ -227,7 +233,7 @@
                 <Setter Property="TextOptions.TextRenderingMode" Value="ClearType" />
                 <Setter Property="TextOptions.TextHintingMode" Value="Fixed" />
                 <Setter Property="TextElement.Foreground" Value="{DynamicResource MaterialDesignBody}" />
-                <Setter Property="Background" Value="{DynamicResource MaterialDesignPaper}" />
+                <Setter Property="Background" Value="{DynamicResource BaraniSurface}" />
                 <Setter Property="TextElement.FontFamily" Value="{x:Static conv:MaterialDesignFonts.MyFont}" />
                 <Setter Property="FontFamily" Value="{x:Static conv:MaterialDesignFonts.MyFont}" />
             </Style>

@@ -45,12 +45,14 @@
                 x:Name="btnCheckUpdate"
                 MinWidth="100"
                 Margin="{StaticResource Margin8}"
-                Content="{x:Static resx:ResUI.menuCheckAndUpdate}"
+                Content="Update Cores"
                 IsDefault="True"
                 Style="{StaticResource DefButton}" />
         </StackPanel>
 
         <StackPanel>
+            <TextBlock Text="Core &amp; Database Update" FontSize="18" FontWeight="SemiBold" Margin="8"/>
+            <TextBlock Text="Update engines without replacing Barani Core." Margin="8,0,8,8"/>
             <ListView
                 x:Name="lstCheckUpdates"
                 BorderThickness="1"
@@ -118,6 +120,7 @@
                     </DataTemplate>
                 </ListView.ItemTemplate>
             </ListView>
+            <Border BorderBrush="{DynamicResource BaraniBorder}" BorderThickness="1" CornerRadius="8" Margin="8" Padding="12" Background="{DynamicResource BaraniCard}"><StackPanel><TextBlock Text="Barani Core Update" FontSize="16" FontWeight="SemiBold"/><TextBlock Text="Official Barani repository • app updates are separate." Margin="0,4"/><Button Content="Open Official Releases" Click="OpenReleases_Click" HorizontalAlignment="Left" Margin="0,6,0,0"/></StackPanel></Border>
         </StackPanel>
     </DockPanel>
 </reactiveui:ReactiveUserControl>

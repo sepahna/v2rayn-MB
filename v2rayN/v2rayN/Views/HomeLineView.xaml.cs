@@ -27,8 +27,7 @@ public partial class HomeLineView
             this.OneWayBind(ViewModel, vm => vm.HomeDownloadText, v => v.txtDownload.Foreground, _ => new SolidColorBrush(DownloadColor)).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.HomeUploadText, v => v.txtUpload.Foreground, _ => new SolidColorBrush(UploadColor)).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.ToggleHomeConnectionCmd, v => v.btnPower).DisposeWith(disposables);
-            this.OneWayBind(ViewModel, vm => vm.HomeTrafficText, v => v.trafficTotal.Text).DisposeWith(disposables);
-            this.OneWayBind(ViewModel, vm => vm.HomeTrafficBreakdown, v => v.trafficBreakdown.Text).DisposeWith(disposables);
+
 
             this.WhenAnyValue(v => v.ViewModel.HomeConnected)
                 .Subscribe(on => btnPower.Background = new SolidColorBrush(on ? Color.FromRgb(0x35, 0xA8, 0x71) : Color.FromRgb(0xC4, 0x38, 0x38)))
@@ -61,6 +60,7 @@ public partial class HomeLineView
         }
         slides[index].BeginAnimation(OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0.65, 1, TimeSpan.FromMilliseconds(140)));
         if (index == 0) DrawWave();
+        if (index == 3) RefreshTraffic();
     }
 
     private async void Monitor_Click(object sender, RoutedEventArgs e)
@@ -127,9 +127,33 @@ public partial class HomeLineView
         ViewModel?.ToggleHomeIpCmd.Execute(RxVoid.Default).Subscribe();
     }
 
+    private int _trafficPeriod;
+    private DateTime _lastTrafficDraw;
+    private void Period_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is System.Windows.Controls.Button b && int.TryParse(b.Tag?.ToString(), out int period))
+        { _trafficPeriod = period; _lastTrafficDraw = DateTime.MinValue; RefreshTraffic(); }
+    }
+    private void RefreshTraffic()
+    {
+        if (DateTime.UtcNow - _lastTrafficDraw < TimeSpan.FromSeconds(1)) return;
+        _lastTrafficDraw = DateTime.UtcNow;
+        var stats = DailyTrafficManager.Instance.Snapshot(_trafficPeriod);
+        long total = stats.Down + stats.Up;
+        trafficTotal.Text = stats.Ready ? Utils.HumanFy(total) + " total" : "Statistics unavailable";
+        trafficBreakdown.Text = $"↓ {Utils.HumanFy(stats.Down)}   ↑ {Utils.HumanFy(stats.Up)}";
+        trafficArc.Data = Arc(40,40,33.5,-90,total>0 ? 360d*stats.Down/total : 0);
+        System.Windows.Controls.Button[] buttons = [period0,period1,period2];
+        for(int i=0;i<buttons.Length;i++) buttons[i].BorderBrush = i==_trafficPeriod ? new SolidColorBrush(DownloadColor) : (Brush)FindResource("BaraniBorder");
+        trafficBars.Children.Clear();
+        var max = Math.Max(1L,stats.Bars.Max());
+        foreach(var value in stats.Bars)
+            trafficBars.Children.Add(new System.Windows.Controls.Border { Height=Math.Max(2,22d*value/max), VerticalAlignment=VerticalAlignment.Bottom, Margin=new Thickness(1,0,1,0), CornerRadius=new CornerRadius(2), Background=new SolidColorBrush(value>0 ? DownloadColor : Color.FromRgb(80,80,85)) });
+    }
+
     private void DrawWave()
     {
-        if (ViewModel != null) trafficArc.Data = Arc(45,45,38,-90,360*ViewModel.HomeDownloadShare);
+        if (trafficSlide.IsVisible) RefreshTraffic();
         if (!wave.IsVisible) return;
         wave.Children.Clear();
         if (ViewModel == null || wave.ActualWidth < 2)

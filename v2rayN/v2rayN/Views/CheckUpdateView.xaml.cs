@@ -2,6 +2,8 @@ namespace v2rayN.Views;
 
 public partial class CheckUpdateView
 {
+    private void OpenReleases_Click(object sender, RoutedEventArgs e) => ProcUtils.ProcessStart("https://github.com/sepahna/v2rayn-MB/releases");
+
     public CheckUpdateView()
     {
         InitializeComponent();

@@ -36,12 +36,12 @@
         Identifier="RootDialog"
         SnackbarMessageQueue="{Binding ElementName=MainSnackbar, Path=MessageQueue}"
         Style="{StaticResource MaterialDesignEmbeddedDialogHost}">
-        <Grid>
+        <Grid Background="{DynamicResource BaraniBase}">
             <DockPanel>
-                <DockPanel x:Name="sidebar" DockPanel.Dock="Left" Width="210" Background="#19191C" LastChildFill="True">
+                <DockPanel x:Name="sidebar" DockPanel.Dock="Left" Width="210" Background="{DynamicResource BaraniSidebar}" LastChildFill="True">
                     <ToggleButton x:Name="sidebarToggle" DockPanel.Dock="Top" IsChecked="True" Height="42" Click="SidebarToggle_Click" ToolTip="Menu"><materialDesign:PackIcon Kind="Menu" Width="22" Height="22"/></ToggleButton>
                     <ToolBarTray Orientation="Vertical">
-                    <ToolBar
+                    <ToolBar Background="{DynamicResource BaraniSidebar}"
                         HorizontalAlignment="Stretch"
                         VerticalAlignment="Top"
                         ClipToBounds="True"
@@ -304,12 +304,12 @@
                         </Menu>
                         <Separator />
                         <UniformGrid x:Name="baraniLinks" Columns="3" Margin="4,8" HorizontalAlignment="Stretch">
-<Button x:Name="menuSiteHome" ToolTip="Home" AutomationProperties.Name="Home" Margin="3" Height="36" Padding="0" Background="#232327" BorderBrush="#343439" BorderThickness="1" Foreground="#E6E6EB"><materialDesign:PackIcon Kind="HomeOutline" Width="20" Height="20"/></Button>
-<Button x:Name="btnSiteChannel" ToolTip="Channel" AutomationProperties.Name="Channel" Margin="3" Height="36" Padding="0" Background="#232327" BorderBrush="#343439" BorderThickness="1" Foreground="#E6E6EB"><materialDesign:PackIcon Kind="Broadcast" Width="20" Height="20"/></Button>
-<Button x:Name="menuSiteTicket" ToolTip="Support" AutomationProperties.Name="Support" Margin="3" Height="36" Padding="0" Background="#232327" BorderBrush="#343439" BorderThickness="1" Foreground="#E6E6EB"><materialDesign:PackIcon Kind="Headset" Width="20" Height="20"/></Button>
-<Button x:Name="btnSiteVideo" ToolTip="Video" AutomationProperties.Name="Video" Margin="3" Height="36" Padding="0" Background="#232327" BorderBrush="#343439" BorderThickness="1" Foreground="#E6E6EB"><materialDesign:PackIcon Kind="PlayCircleOutline" Width="20" Height="20"/></Button>
-<Button x:Name="btnSiteBuy" ToolTip="Buy" AutomationProperties.Name="Buy" Margin="3" Height="36" Padding="0" Background="#232327" BorderBrush="#343439" BorderThickness="1" Foreground="#E6E6EB"><materialDesign:PackIcon Kind="CartOutline" Width="20" Height="20"/></Button>
-<Button x:Name="btnSiteAccount" ToolTip="Account" AutomationProperties.Name="Account" Margin="3" Height="36" Padding="0" Background="#232327" BorderBrush="#343439" BorderThickness="1" Foreground="#E6E6EB"><materialDesign:PackIcon Kind="AccountCircleOutline" Width="20" Height="20"/></Button>
+<Button x:Name="menuSiteHome" ToolTip="Home" AutomationProperties.Name="Home" Margin="3" Height="36" Padding="0" Background="{DynamicResource BaraniCard}" BorderBrush="{DynamicResource BaraniBorder}" BorderThickness="1" Foreground="{DynamicResource BaraniText}"><materialDesign:PackIcon Kind="HomeOutline" Width="20" Height="20"/></Button>
+<Button x:Name="btnSiteChannel" ToolTip="Channel" AutomationProperties.Name="Channel" Margin="3" Height="36" Padding="0" Background="{DynamicResource BaraniCard}" BorderBrush="{DynamicResource BaraniBorder}" BorderThickness="1" Foreground="{DynamicResource BaraniText}"><materialDesign:PackIcon Kind="Broadcast" Width="20" Height="20"/></Button>
+<Button x:Name="menuSiteTicket" ToolTip="Support" AutomationProperties.Name="Support" Margin="3" Height="36" Padding="0" Background="{DynamicResource BaraniCard}" BorderBrush="{DynamicResource BaraniBorder}" BorderThickness="1" Foreground="{DynamicResource BaraniText}"><materialDesign:PackIcon Kind="Headset" Width="20" Height="20"/></Button>
+<Button x:Name="btnSiteVideo" ToolTip="Video" AutomationProperties.Name="Video" Margin="3" Height="36" Padding="0" Background="{DynamicResource BaraniCard}" BorderBrush="{DynamicResource BaraniBorder}" BorderThickness="1" Foreground="{DynamicResource BaraniText}"><materialDesign:PackIcon Kind="PlayCircleOutline" Width="20" Height="20"/></Button>
+<Button x:Name="btnSiteBuy" ToolTip="Buy" AutomationProperties.Name="Buy" Margin="3" Height="36" Padding="0" Background="{DynamicResource BaraniCard}" BorderBrush="{DynamicResource BaraniBorder}" BorderThickness="1" Foreground="{DynamicResource BaraniText}"><materialDesign:PackIcon Kind="CartOutline" Width="20" Height="20"/></Button>
+<Button x:Name="btnSiteAccount" ToolTip="Account" AutomationProperties.Name="Account" Margin="3" Height="36" Padding="0" Background="{DynamicResource BaraniCard}" BorderBrush="{DynamicResource BaraniBorder}" BorderThickness="1" Foreground="{DynamicResource BaraniText}"><materialDesign:PackIcon Kind="AccountCircleOutline" Width="20" Height="20"/></Button>
 </UniformGrid><Separator />
                         <Menu Margin="0,1" Style="{StaticResource ToolbarMenu}">
                             <MenuItem
@@ -329,10 +329,10 @@
                         </Menu>
 
                         <UniformGrid x:Name="appearanceLinks" Columns="4" Margin="4,4">
-<Button Tag="1" Click="Appearance_Click" ToolTip="Theme" AutomationProperties.Name="Theme" Margin="2" Padding="0" Height="34" Background="#232327" Foreground="#E6E6EB"><materialDesign:PackIcon Kind="ThemeLightDark" Width="20" Height="20"/></Button>
-<Button Tag="2" Click="Appearance_Click" ToolTip="Color" AutomationProperties.Name="Color" Margin="2" Padding="0" Height="34" Background="#232327" Foreground="#E6E6EB"><materialDesign:PackIcon Kind="PaletteOutline" Width="20" Height="20"/></Button>
-<Button Tag="3" Click="Appearance_Click" ToolTip="Font size" AutomationProperties.Name="Font size" Margin="2" Padding="0" Height="34" Background="#232327" Foreground="#E6E6EB"><materialDesign:PackIcon Kind="FormatSize" Width="20" Height="20"/></Button>
-<Button Tag="4" Click="Appearance_Click" ToolTip="Language" AutomationProperties.Name="Language" Margin="2" Padding="0" Height="34" Background="#232327" Foreground="#E6E6EB"><materialDesign:PackIcon Kind="Translate" Width="20" Height="20"/></Button>
+<Button Tag="1" Click="Appearance_Click" ToolTip="Theme" AutomationProperties.Name="Theme" Margin="2" Padding="0" Height="34" Background="{DynamicResource BaraniCard}" Foreground="{DynamicResource BaraniText}"><materialDesign:PackIcon Kind="ThemeLightDark" Width="20" Height="20"/></Button>
+<Button Tag="2" Click="Appearance_Click" ToolTip="Color" AutomationProperties.Name="Color" Margin="2" Padding="0" Height="34" Background="{DynamicResource BaraniCard}" Foreground="{DynamicResource BaraniText}"><materialDesign:PackIcon Kind="PaletteOutline" Width="20" Height="20"/></Button>
+<Button Tag="3" Click="Appearance_Click" ToolTip="Font size" AutomationProperties.Name="Font size" Margin="2" Padding="0" Height="34" Background="{DynamicResource BaraniCard}" Foreground="{DynamicResource BaraniText}"><materialDesign:PackIcon Kind="FormatSize" Width="20" Height="20"/></Button>
+<Button Tag="4" Click="Appearance_Click" ToolTip="Language" AutomationProperties.Name="Language" Margin="2" Padding="0" Height="34" Background="{DynamicResource BaraniCard}" Foreground="{DynamicResource BaraniText}"><materialDesign:PackIcon Kind="Translate" Width="20" Height="20"/></Button>
 </UniformGrid>
 
                         <Button
