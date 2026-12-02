@@ -421,6 +421,11 @@ public partial class MainWindow
         }
     }
 
+    private void SidebarToggle_Click(object sender, RoutedEventArgs e)
+    {
+        sidebar.Width = sidebarToggle.IsChecked == true ? 210 : 64;
+    }
+
     private bool _logOpen;
 
     private void ToggleLog_Click(object sender, RoutedEventArgs e)

@@ -15,6 +15,11 @@ public partial class ProfilesView
     public ProfilesView()
     {
         InitializeComponent();
+        Loaded += (_, _) => Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(() =>
+        {
+            if (IsLoaded && carouselHost.Content == null)
+                carouselHost.Content = new HomeLineView { ViewModel = StatusBarViewModel.Instance };
+        }));
         lstGroup.MaxHeight = Math.Floor(SystemParameters.WorkArea.Height * 0.20 / 40) * 40;
 
         _config = AppManager.Instance.Config;

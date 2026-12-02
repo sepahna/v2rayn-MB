@@ -682,6 +682,7 @@ public partial class StatusBarViewModel : MyReactiveObject
         HomeDownloadText = $"↓ {Utils.HumanFy(_lastDown)}/s";
         HomeUploadText = $"↑ {Utils.HumanFy(_lastUp)}/s";
         HomeTrafficText = string.Format(ResUI.HomeTrafficSession, Utils.HumanFy(_sessionDownKb + _sessionUpKb));
+        HomeTrafficBreakdown = $"↓ {Utils.HumanFy(_sessionDownKb)}   ↑ {Utils.HumanFy(_sessionUpKb)}";
     }
 
     private void ApplyHomeSpeed(ServerSpeedItem update)

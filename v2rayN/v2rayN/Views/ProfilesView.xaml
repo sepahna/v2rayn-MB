@@ -21,7 +21,9 @@
     </UserControl.Resources>
     <Grid>
         <DockPanel>
-            <WrapPanel Margin="{StaticResource Margin4}" DockPanel.Dock="Top">
+            <Grid DockPanel.Dock="Top" Margin="4">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+                <WrapPanel VerticalAlignment="Center" Margin="4">
                 <ListBox
                     x:Name="lstGroup"
                     MaxHeight="200"
@@ -98,6 +100,8 @@
                     <materialDesign:PackIcon VerticalAlignment="Center" Kind="Speedometer" />
                 </Button>
             </WrapPanel>
+                <ContentControl x:Name="carouselHost" Grid.Column="1" Margin="4,0" />
+            </Grid>
             <Grid>
             <DataGrid
                 x:Name="lstProfiles"
@@ -109,7 +113,7 @@
                 CanUserSortColumns="False"
                 EnableRowVirtualization="True"
                 Focusable="True"
-                GridLinesVisibility="All"
+                GridLinesVisibility="Horizontal"
                 HeadersVisibility="All"
                 IsReadOnly="True"
                 RowHeaderWidth="40"
@@ -271,7 +275,7 @@
                         <EventSetter Event="MouseDoubleClick" Handler="LstProfiles_MouseDoubleClick" />
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Secondary.Light}" />
+                                <Setter Property="Background" Value="#442025" />
                                 <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Primary}" />
                                 <Setter Property="BorderThickness" Value="4,0,0,0" />
                                 <Setter Property="FontWeight" Value="SemiBold" />
@@ -286,9 +290,9 @@
                         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Secondary.Light}" />
-                                <Setter Property="Foreground" Value="{DynamicResource MaterialDesign.Brush.Secondary.Light.Foreground}" />
-                                <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Secondary.Light}" />
+                                <Setter Property="Background" Value="#442025" />
+                                <Setter Property="Foreground" Value="#F5F5F5" />
+                                <Setter Property="BorderBrush" Value="#442025" />
                                 <Setter Property="FontWeight" Value="SemiBold" />
                             </DataTrigger>
                         </Style.Triggers>

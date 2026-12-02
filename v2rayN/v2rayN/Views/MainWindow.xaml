@@ -38,10 +38,12 @@
         Style="{StaticResource MaterialDesignEmbeddedDialogHost}">
         <Grid>
             <DockPanel>
-                <ToolBarTray DockPanel.Dock="Top">
+                <DockPanel x:Name="sidebar" DockPanel.Dock="Left" Width="64" Background="#19191C" LastChildFill="True">
+                    <ToggleButton x:Name="sidebarToggle" DockPanel.Dock="Top" Content="☰" Height="42" Click="SidebarToggle_Click" ToolTip="Menu" />
+                    <ToolBarTray Orientation="Vertical">
                     <ToolBar
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Top"
                         ClipToBounds="True"
                         KeyboardNavigation.TabNavigation="Continue"
                         Style="{StaticResource MaterialDesignToolBar}">
@@ -53,7 +55,7 @@
                                             Margin="{StaticResource MarginRight8}"
                                             VerticalAlignment="Center"
                                             Kind="Plus" />
-                                        <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.menuServers}" />
+                                        <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.menuServers}"  Visibility="{Binding IsChecked, ElementName=sidebarToggle, Converter={StaticResource BoolToVisConverter}}" />
                                         <materialDesign:PackIcon
                                             Margin="{StaticResource MarginLeft8}"
                                             VerticalAlignment="Center"
@@ -156,7 +158,7 @@
                                             Margin="{StaticResource MarginRight8}"
                                             VerticalAlignment="Center"
                                             Kind="BookClockOutline" />
-                                        <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.menuSubscription}" />
+                                        <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.menuSubscription}"  Visibility="{Binding IsChecked, ElementName=sidebarToggle, Converter={StaticResource BoolToVisConverter}}" />
                                         <materialDesign:PackIcon
                                             Margin="{StaticResource MarginLeft8}"
                                             VerticalAlignment="Center"
@@ -195,7 +197,7 @@
                                             Margin="{StaticResource MarginRight8}"
                                             VerticalAlignment="Center"
                                             Kind="SettingsOutline" />
-                                        <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.menuSetting}" />
+                                        <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.menuSetting}"  Visibility="{Binding IsChecked, ElementName=sidebarToggle, Converter={StaticResource BoolToVisConverter}}" />
                                         <materialDesign:PackIcon
                                             Margin="{StaticResource MarginLeft8}"
                                             VerticalAlignment="Center"
@@ -295,7 +297,7 @@
                                             Margin="{StaticResource MarginRight8}"
                                             VerticalAlignment="Center"
                                             Kind="Reload" />
-                                        <TextBlock Text="{x:Static resx:ResUI.menuReload}" />
+                                        <TextBlock Text="{x:Static resx:ResUI.menuReload}"  Visibility="{Binding IsChecked, ElementName=sidebarToggle, Converter={StaticResource BoolToVisConverter}}" />
                                     </StackPanel>
                                 </MenuItem.Header>
                             </MenuItem>
@@ -312,7 +314,7 @@
                                             Margin="{StaticResource MarginRight8}"
                                             VerticalAlignment="Center"
                                             Kind="Web" />
-                                        <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.menuPromotion}" />
+                                        <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.menuPromotion}"  Visibility="{Binding IsChecked, ElementName=sidebarToggle, Converter={StaticResource BoolToVisConverter}}" />
                                         <materialDesign:PackIcon
                                             Margin="{StaticResource MarginLeft8}"
                                             VerticalAlignment="Center"
@@ -383,7 +385,7 @@
                                             Margin="{StaticResource MarginRight8}"
                                             VerticalAlignment="Center"
                                             Kind="Minimize" />
-                                        <TextBlock Text="{x:Static resx:ResUI.menuClose}" />
+                                        <TextBlock Text="{x:Static resx:ResUI.menuClose}"  Visibility="{Binding IsChecked, ElementName=sidebarToggle, Converter={StaticResource BoolToVisConverter}}" />
                                     </StackPanel>
                                 </MenuItem.Header>
                             </MenuItem>
@@ -405,6 +407,7 @@
                             Visibility="Hidden" />
                     </ToolBar>
                 </ToolBarTray>
+                </DockPanel>
 
                 <ContentControl x:Name="contentHomeLine" DockPanel.Dock="Top" />
 

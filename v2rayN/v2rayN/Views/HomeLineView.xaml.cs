@@ -6,8 +6,8 @@ namespace v2rayN.Views;
 
 public partial class HomeLineView
 {
-    private static readonly Color DownloadColor = Color.FromRgb(0x1B, 0x8A, 0x4A);
-    private static readonly Color UploadColor = Color.FromRgb(0x7C, 0x4D, 0xFF);
+    private static readonly Color DownloadColor = Color.FromRgb(0xFF, 0x43, 0x43);
+    private static readonly Color UploadColor = Color.FromRgb(0xC0, 0xC0, 0xC8);
 
     public HomeLineView()
     {
@@ -27,10 +27,11 @@ public partial class HomeLineView
             this.OneWayBind(ViewModel, vm => vm.HomeDownloadText, v => v.txtDownload.Foreground, _ => new SolidColorBrush(DownloadColor)).DisposeWith(disposables);
             this.OneWayBind(ViewModel, vm => vm.HomeUploadText, v => v.txtUpload.Foreground, _ => new SolidColorBrush(UploadColor)).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.ToggleHomeConnectionCmd, v => v.btnPower).DisposeWith(disposables);
-            txtIp.MouseLeftButtonUp += OnIpClick;
+            this.OneWayBind(ViewModel, vm => vm.HomeTrafficText, v => v.trafficTotal.Text).DisposeWith(disposables);
+            this.OneWayBind(ViewModel, vm => vm.HomeTrafficBreakdown, v => v.trafficBreakdown.Text).DisposeWith(disposables);
 
             this.WhenAnyValue(v => v.ViewModel.HomeConnected)
-                .Subscribe(on => btnPower.Background = new SolidColorBrush(on ? DownloadColor : Color.FromRgb(0xC4, 0x38, 0x38)))
+                .Subscribe(on => btnPower.Background = new SolidColorBrush(on ? Color.FromRgb(0x35, 0xA8, 0x71) : Color.FromRgb(0xC4, 0x38, 0x38)))
                 .DisposeWith(disposables);
 
             this.WhenAnyValue(v => v.ViewModel.HomeWaveVersion)
@@ -38,7 +39,56 @@ public partial class HomeLineView
                 .DisposeWith(disposables);
         });
 
+        txtIp.MouseLeftButtonUp += OnIpClick;
         wave.SizeChanged += (_, _) => DrawWave();
+    }
+
+    private void SelectSlide_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.Button b || !int.TryParse(b.Tag?.ToString(), out var index)) return;
+        FrameworkElement[] slides = [liveSlide, speedSlide, monitorSlide, trafficSlide];
+        for (var i = 0; i < slides.Length; i++) slides[i].Visibility = i == index ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private async void Monitor_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.Button button) return;
+        button.IsEnabled = false;
+        try { monitorResult.Text = await MeasureConnectionAsync(); }
+        catch { monitorResult.Text = "Check failed"; }
+        finally { button.IsEnabled = true; }
+    }
+
+    private async Task<string> MeasureConnectionAsync()
+    {
+        var proxy = new System.Net.WebProxy($"socks5://{Global.Loopback}:{AppManager.Instance.GetLocalPort(EInboundProtocol.socks)}");
+        var values = new List<int>();
+        for (int i = 0; i < 4; i++) { var ms = await ConnectionHandler.GetRealPingTime(proxy); if (ms > 0) values.Add(ms); }
+        if (values.Count == 0) return "Proxy unreachable • 4/4 checks failed";
+        var jitter = values.Count > 1 ? values.Zip(values.Skip(1), (a,b) => Math.Abs(a-b)).Average().ToString("F0") + " ms" : "—";
+        return $"Latency {values.Average():F0} ms | Jitter {jitter} | Failed HTTP checks {4-values.Count}/4";
+    }
+
+    private async void Test_Click(object sender, RoutedEventArgs e)
+    {
+        testButton.IsEnabled = false;
+        speedResult.Text = "Testing proxy…";
+        try
+        {
+            var ping = await MeasureConnectionAsync();
+            using var client = new System.Net.Http.HttpClient(new System.Net.SocketsHttpHandler { Proxy = new System.Net.WebProxy($"socks5://{Global.Loopback}:{AppManager.Instance.GetLocalPort(EInboundProtocol.socks)}") }) { Timeout = TimeSpan.FromSeconds(20) };
+            var sw = Stopwatch.StartNew();
+            var bytes = await client.GetByteArrayAsync("https://speed.cloudflare.com/__down?bytes=5000000");
+            var down = bytes.Length * 8d / 1000000 / Math.Max(sw.Elapsed.TotalSeconds, .001);
+            sw.Restart();
+            using var body = new System.Net.Http.ByteArrayContent(new byte[1000000]);
+            using var reply = await client.PostAsync("https://speed.cloudflare.com/__up", body);
+            reply.EnsureSuccessStatusCode();
+            var up = 8d / Math.Max(sw.Elapsed.TotalSeconds, .001);
+            speedResult.Text = $"{ping}\n↓ {down:F1} Mbps | ↑ {up:F1} Mbps";
+        }
+        catch { speedResult.Text = "Test failed — check proxy connection"; }
+        finally { testButton.IsEnabled = true; }
     }
 
     private void OnIpClick(object sender, MouseButtonEventArgs e)

@@ -13,12 +13,17 @@
     x:TypeArguments="vms:StatusBarViewModel"
     mc:Ignorable="d">
     <Border
-        Margin="12,8,12,4"
-        Padding="12,8"
+        Margin="0"
+        Padding="8,4"
         BorderBrush="{DynamicResource MaterialDesignDivider}"
         BorderThickness="1"
-        CornerRadius="10">
-        <Grid>
+        CornerRadius="10" Background="#19191C" MinHeight="106">
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center">
+                <Button Content="1" Tag="0" Click="SelectSlide_Click" Width="30" Height="22" Padding="0" ToolTip="Live network"/><Button Content="2" Tag="1" Click="SelectSlide_Click" Width="30" Height="22" Padding="0" ToolTip="Speed test"/><Button Content="3" Tag="2" Click="SelectSlide_Click" Width="30" Height="22" Padding="0" ToolTip="Connection monitor"/><Button Content="4" Tag="3" Click="SelectSlide_Click" Width="30" Height="22" Padding="0" ToolTip="Traffic analytics"/>
+            </StackPanel>
+            <Grid>
+            <Grid x:Name="liveSlide">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
@@ -69,20 +74,20 @@
                 </DockPanel>
                 <Canvas
                     x:Name="wave"
-                    Height="28"
+                    Height="18"
                     Margin="0,4,0,0" />
             </StackPanel>
             <Button
                 x:Name="btnPower"
                 Grid.Column="1"
-                Width="52"
-                Height="52"
+                Width="36"
+                Height="36"
                 Margin="12,0,0,0"
                 VerticalAlignment="Center"
                 ToolTip="VPN">
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="26">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="18">
                             <materialDesign:PackIcon
                                 Width="26"
                                 Height="26"
@@ -95,5 +100,10 @@
                 </Button.Template>
             </Button>
         </Grid>
+            <StackPanel x:Name="speedSlide" Visibility="Collapsed"><TextBlock Text="Speed Test" FontWeight="SemiBold"/><TextBlock x:Name="speedResult" Text="Ping — | Download — | Upload —" TextWrapping="Wrap" Foreground="#EEEEEE"/><Button x:Name="testButton" Content="Start test" Click="Test_Click" HorizontalAlignment="Left" Height="28"/></StackPanel>
+            <StackPanel x:Name="monitorSlide" Visibility="Collapsed"><TextBlock Text="Connection Monitor" FontWeight="SemiBold"/><TextBlock x:Name="monitorResult" Text="Not measured" TextWrapping="Wrap"/><Button Content="Check connection" Click="Monitor_Click" HorizontalAlignment="Left" Height="28"/></StackPanel>
+            <StackPanel x:Name="trafficSlide" Visibility="Collapsed"><TextBlock Text="Traffic Analytics • Session" FontWeight="SemiBold"/><TextBlock x:Name="trafficTotal" FontSize="18"/><TextBlock x:Name="trafficBreakdown" TextWrapping="Wrap"/></StackPanel>
+            </Grid>
+        </DockPanel>
     </Border>
 </reactiveui:ReactiveUserControl>

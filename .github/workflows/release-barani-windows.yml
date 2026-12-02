@@ -2,7 +2,7 @@ name: release Barani Windows
 
 on:
   push:
-    branches: [windows-ui-alpha]
+    branches: [windows-ui-next]
   workflow_dispatch:
     inputs:
       release_tag:
@@ -46,8 +46,8 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: 7.25.16-alpha.1
-          name: Barani Core 7.25.16-alpha.1
+          tag_name: 7.25.16-alpha.2
+          name: Barani Core 7.25.16-alpha.2
           body: |
             نسخه ویندوز Barani Core بر پایه v2rayN
 
