@@ -76,7 +76,7 @@ public partial class HomeLineView
         try
         {
             var ping = await MeasureConnectionAsync();
-            using var client = new System.Net.Http.HttpClient(new System.Net.SocketsHttpHandler { Proxy = new System.Net.WebProxy($"socks5://{Global.Loopback}:{AppManager.Instance.GetLocalPort(EInboundProtocol.socks)}") }) { Timeout = TimeSpan.FromSeconds(20) };
+            using var client = new System.Net.Http.HttpClient(new System.Net.Http.SocketsHttpHandler { Proxy = new System.Net.WebProxy($"socks5://{Global.Loopback}:{AppManager.Instance.GetLocalPort(EInboundProtocol.socks)}") }) { Timeout = TimeSpan.FromSeconds(20) };
             var sw = Stopwatch.StartNew();
             var bytes = await client.GetByteArrayAsync("https://speed.cloudflare.com/__down?bytes=5000000");
             var down = bytes.Length * 8d / 1000000 / Math.Max(sw.Elapsed.TotalSeconds, .001);
