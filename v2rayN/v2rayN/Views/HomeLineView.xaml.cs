@@ -153,6 +153,7 @@ public partial class HomeLineView
 
     private void DrawWave()
     {
+        if (!IsVisible || Window.GetWindow(this)?.WindowState == WindowState.Minimized) return;
         if (trafficSlide.IsVisible) RefreshTraffic();
         if (!wave.IsVisible) return;
         wave.Children.Clear();

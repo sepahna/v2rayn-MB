@@ -45,6 +45,7 @@ public class StatisticsXrayService
             {
                 if (AppManager.Instance.RunningCoreType != ECoreType.Xray)
                 {
+                    _serverSpeedItem = new();
                     continue;
                 }
 
@@ -98,9 +99,9 @@ public class StatisticsXrayService
                 }
             }
 
-            if (server.DirectDown < _serverSpeedItem.DirectDown || server.ProxyDown < _serverSpeedItem.ProxyDown)
+            if (server.DirectDown < _serverSpeedItem.DirectDown || server.ProxyDown < _serverSpeedItem.ProxyDown || server.DirectUp < _serverSpeedItem.DirectUp || server.ProxyUp < _serverSpeedItem.ProxyUp)
             {
-                _serverSpeedItem = new();
+                _serverSpeedItem = server;
                 return null;
             }
 

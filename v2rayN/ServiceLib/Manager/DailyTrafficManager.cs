@@ -44,9 +44,11 @@ public sealed class DailyTrafficManager
         if (flush) await Flush();
     }
 
-    public (long Down, long Up, long[] Bars, bool Ready) Snapshot(int period)
+    public (long Down, long Up, long[] Bars, bool Ready) Snapshot(int period) => SnapshotAt(period, DateTime.Today);
+
+    public (long Down, long Up, long[] Bars, bool Ready) SnapshotAt(int period, DateTime today)
     {
-        var today = DateTime.Today;
+        today = today.Date;
         var start = period == 1 ? today.AddDays(-((int)today.DayOfWeek + 6)%7) : period == 2 ? new DateTime(today.Year,today.Month,1) : today;
         int count = period == 1 ? 7 : period == 2 ? DateTime.DaysInMonth(today.Year,today.Month) : 1;
         var bars = new long[count];

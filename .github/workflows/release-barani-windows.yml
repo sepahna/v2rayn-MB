@@ -43,11 +43,25 @@ jobs:
           set -euo pipefail
           7z a -tZip "v2rayN-windows-64.zip" "v2rayN-windows-64" -mx5
 
+      - name: Generate checksums and verify archive
+        run: |
+          7z t v2rayN-windows-64.zip
+          sha256sum v2rayN-windows-64.zip > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+
+      - name: Upload stable candidate
+        uses: actions/upload-artifact@v7
+        with:
+          name: Barani-Windows-7.25.16
+          path: |
+            v2rayN-windows-64.zip
+            SHA256SUMS.txt
+
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: 7.25.16-alpha.5
-          name: Barani Core 7.25.16-alpha.5
+          tag_name: 7.25.16
+          name: Barani Core 7.25.16
           body: |
             نسخه ویندوز Barani Core بر پایه v2rayN
 
@@ -55,9 +69,11 @@ jobs:
             - `v2rayN-windows-64.zip`
 
             بعد از دانلود، زیپ را باز کنید و `v2rayN.exe` را اجرا کنید.
-          files: v2rayN-windows-64.zip
-          draft: false
-          prerelease: true
+          files: |
+            v2rayN-windows-64.zip
+            SHA256SUMS.txt
+          draft: true
+          prerelease: false
           make_latest: false
           target_commitish: ${{ github.sha }}
           generate_release_notes: true

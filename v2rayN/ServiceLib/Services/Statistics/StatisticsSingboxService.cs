@@ -52,7 +52,7 @@ public class StatisticsSingboxService
 
                 var buffer = new byte[1024];
                 while (ws.State == WebSocketState.Open
-                    && !token.IsCancellationRequested)
+                    && !token.IsCancellationRequested && AppManager.Instance.IsRunningCore(ECoreType.sing_box))
                 {
                     var res = await ws.ReceiveAsync(new ArraySegment<byte>(buffer), token);
                     if (res.MessageType == WebSocketMessageType.Close)
@@ -78,8 +78,8 @@ public class StatisticsSingboxService
                     {
                         await _updateFunc.Invoke(new ServerSpeedItem
                         {
-                            ProxyUp = (long)(up / 1000),
-                            ProxyDown = (long)(down / 1000),
+                            ProxyUp = (long)(up / 1024),
+                            ProxyDown = (long)(down / 1024),
                         }).ConfigureAwait(false);
                     }
                 }
