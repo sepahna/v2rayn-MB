@@ -46,8 +46,8 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: 7.25.16-alpha.3
-          name: Barani Core 7.25.16-alpha.3
+          tag_name: 7.25.16-alpha.4
+          name: Barani Core 7.25.16-alpha.4
           body: |
             نسخه ویندوز Barani Core بر پایه v2rayN
 

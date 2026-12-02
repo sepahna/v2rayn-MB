@@ -659,15 +659,25 @@ public partial class StatusBarViewModel : MyReactiveObject
         PublishHomeLine(checking: false);
     }
 
+    private int _homeToggleBusy;
     private async Task ToggleHomeConnection()
     {
-        if (EnableTun)
+        if (System.Threading.Interlocked.CompareExchange(ref _homeToggleBusy, 1, 0) != 0) return;
+        try
         {
-            EnableTun = false;
-            return;
+            if (EnableTun)
+            {
+                EnableTun = false;
+                await Task.Delay(1200);
+                return;
+            }
+            await SetListenerType(BlSystemProxySet ? ESysProxyType.ForcedClear : ESysProxyType.ForcedChange);
         }
-
-        await SetListenerType(BlSystemProxySet ? ESysProxyType.ForcedClear : ESysProxyType.ForcedChange);
+        finally
+        {
+            await Task.Delay(500);
+            System.Threading.Interlocked.Exchange(ref _homeToggleBusy, 0);
+        }
     }
 
     private void PublishHomeLine(bool checking)

@@ -994,6 +994,41 @@ public partial class ProfilesViewModel : MyReactiveObject
 
     #region Subscription
 
+    private readonly System.Threading.SemaphoreSlim _groupChangeGate = new(1,1);
+    public async Task ChangeGroupAsync(string id, string? name, int direction, bool delete)
+    {
+        if (string.IsNullOrEmpty(id) || FreeSubscription.IsFree(id) || !await _groupChangeGate.WaitAsync(0)) return;
+        try
+        {
+            var groups = await AppManager.Instance.SubItems();
+            if (groups == null) return;
+            var item = groups.FirstOrDefault(g => g.Id == id);
+            if (item == null) return;
+            if (delete) await ConfigHandler.DeleteSubItem(_config, id);
+            else if (!string.IsNullOrWhiteSpace(name))
+            {
+                item.Remarks = name;
+                await ConfigHandler.AddSubItem(_config, item);
+            }
+            else if (direction != 0)
+            {
+                var personal = groups.Where(g => !FreeSubscription.IsFree(g.Id)).ToList();
+                var index = personal.FindIndex(g => g.Id == id);
+                var target = index + direction;
+                if (index < 0 || target < 0 || target >= personal.Count) return;
+                (personal[index], personal[target]) = (personal[target], personal[index]);
+                for (int i = 0; i < personal.Count; i++)
+                {
+                    personal[i].Sort = i + 1;
+                    await ConfigHandler.AddSubItem(_config, personal[i]);
+                }
+            }
+            await RefreshSubscriptions();
+            await SubSelectedChangedAsync();
+        }
+        finally { _groupChangeGate.Release(); }
+    }
+
     public Task AddSubscriptionAsync() => EditSubAsync(true);
 
     private async Task EditSubAsync(bool blNew)

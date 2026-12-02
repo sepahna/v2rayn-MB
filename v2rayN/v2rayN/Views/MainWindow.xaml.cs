@@ -79,7 +79,7 @@ public partial class MainWindow
         btnNewUpdate.Click += MenuCheckUpdate_Click;
         menuBackupAndRestore.Click += MenuBackupAndRestore_Click;
 
-        pbTheme.Content ??= new ThemeSettingView();
+
 
         this.WhenActivated(disposables =>
         {
@@ -110,6 +110,7 @@ public partial class MainWindow
             this.BindCommand(ViewModel, vm => vm.SubUpdateCmd, v => v.menuSubUpdate).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.SubUpdateViaProxyCmd, v => v.menuSubUpdateViaProxy).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.SubGroupUpdateCmd, v => v.menuSubGroupUpdate).DisposeWith(disposables);
+            this.BindCommand(ViewModel, vm => vm.SubGroupUpdateCmd, v => v.btnQuickSubUpdate).DisposeWith(disposables);
             this.BindCommand(ViewModel, vm => vm.SubGroupUpdateViaProxyCmd, v => v.menuSubGroupUpdateViaProxy).DisposeWith(disposables);
 
             //setting
@@ -288,10 +289,13 @@ public partial class MainWindow
         }
     }
 
-    private void MenuClose_Click(object sender, RoutedEventArgs e)
+    private bool _exitPending;
+    private async void MenuClose_Click(object sender, RoutedEventArgs e)
     {
+        if (_exitPending) return;
+        _exitPending = true;
         StorageUI();
-        ShowHideWindow(false);
+        await AppManager.Instance.AppExitAsync(true);
     }
 
     private static void OpenBaraniUrl(string url)
@@ -326,6 +330,34 @@ public partial class MainWindow
         ShowHideWindow(true);
     }
 
+    private void Appearance_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is Button b && int.TryParse(b.Tag?.ToString(), out int row))
+        {
+            var view = new ThemeSettingView();
+            view.ShowOnly(row);
+            _ = DialogHost.Show(view, "RootDialog");
+        }
+    }
+
+    private void QuickHelp_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button button) return;
+        var menu = new ContextMenu { PlacementTarget = button };
+        void Add(string title, RoutedEventHandler handler)
+        {
+            var item = new MenuItem { Header = title };
+            item.Click += handler;
+            menu.Items.Add(item);
+        }
+        Add("Import Configuration", ImportGuide_Click);
+        Add("Import Subscription", SubscriptionGuide_Click);
+        Add("Update Subscription Guide", UpdateGuide_Click);
+        menu.IsOpen = true;
+    }
+
+    private void UpdateGuide_Click(object sender, RoutedEventArgs e) => ShowImportGuide(true, true);
+
     private void ImportGuide_Click(object sender, RoutedEventArgs e)
     {
         ShowImportGuide(false);
@@ -336,14 +368,15 @@ public partial class MainWindow
         ShowImportGuide(true);
     }
 
-    private void ShowImportGuide(bool subscription)
+    private void ShowImportGuide(bool subscription, bool update = false)
     {
         bool fa = _config.UiItem.CurrentLanguage?.StartsWith("fa", StringComparison.OrdinalIgnoreCase) == true;
         string message = subscription
             ? (fa ? "۱. لینک اشتراک را کپی کنید.\n۲. از منوی Subscription Group گزینه افزودن یا تنظیمات اشتراک را باز کنید.\n۳. نام و لینک را وارد و ذخیره کنید.\n۴. گروه را انتخاب و اشتراک را به‌روزرسانی کنید.\n۵. کانفیگ دلخواه را انتخاب کنید." : "1. Copy your subscription URL.\n2. Open Subscription Group settings and choose Add.\n3. Enter a name and URL, then save.\n4. Select the group and update its subscription.\n5. Choose a server.")
             : (fa ? "۱. لینک کانفیگ را کپی کنید.\n۲. از منوی Configuration گزینه وارد کردن از کلیپ‌بورد را انتخاب کنید یا Ctrl+V بزنید.\n۳. کانفیگ را در جدول انتخاب کنید.\n۴. آن را فعال کرده و پروکسی سیستم یا TUN را طبق نیاز روشن کنید." : "1. Copy the configuration link.\n2. Open Configuration and choose import from clipboard, or press Ctrl+V.\n3. Select the imported server.\n4. Activate it and enable system proxy or TUN as needed.");
+        if (update) message = fa ? "۱. دسته اشتراک را انتخاب کنید.\n۲. روی Update Sub کلیک کنید.\n۳. برای به‌روزرسانی با پروکسی از منوی Subscription استفاده کنید.\n۴. پس از پایان، فهرست کانفیگ‌ها را بررسی کنید." : "1. Select the subscription group.\n2. Click Update Sub.\n3. For an update through the proxy, use the Subscription menu.\n4. Review the refreshed server list.";
         var panel = new StackPanel { Margin = new Thickness(24), MaxWidth = 480 };
-        panel.Children.Add(new TextBlock { Text = subscription ? (fa ? "راهنمای اشتراک" : "Import subscription") : (fa ? "راهنمای کانفیگ" : "Import configuration"), FontSize = 20, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0,0,0,16) });
+        panel.Children.Add(new TextBlock { Text = update ? (fa ? "راهنمای به‌روزرسانی اشتراک" : "Update subscription") : subscription ? (fa ? "راهنمای اشتراک" : "Import subscription") : (fa ? "راهنمای کانفیگ" : "Import configuration"), FontSize = 20, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0,0,0,16) });
         panel.Children.Add(new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap, LineHeight = 28, FlowDirection = fa ? FlowDirection.RightToLeft : FlowDirection.LeftToRight });
         var close = new Button { Content = fa ? "بستن" : "Close", Margin = new Thickness(0,16,0,0), Command = DialogHost.CloseDialogCommand };
         panel.Children.Add(close);
@@ -447,6 +480,7 @@ public partial class MainWindow
     {
         sidebar.Width = sidebarToggle.IsChecked == true ? 210 : 64;
         baraniLinks.Columns = sidebarToggle.IsChecked == true ? 3 : 1;
+        appearanceLinks.Columns = sidebarToggle.IsChecked == true ? 4 : 1;
     }
 
     private bool _logOpen;

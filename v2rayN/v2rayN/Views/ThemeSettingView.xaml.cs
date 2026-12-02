@@ -7,6 +7,15 @@ namespace v2rayN.Views;
 /// </summary>
 public partial class ThemeSettingView
 {
+    public void ShowOnly(int row)
+    {
+        if (Content is System.Windows.Controls.StackPanel panel && panel.Children[0] is System.Windows.Controls.Grid grid)
+        {
+            foreach (System.Windows.UIElement child in grid.Children)
+                child.Visibility = System.Windows.Controls.Grid.GetRow(child) == row ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed;
+        }
+    }
+
     public ThemeSettingView()
     {
         InitializeComponent();

@@ -83,17 +83,16 @@
             <Button
                 x:Name="btnPower"
                 Grid.Column="1"
-                Width="36"
-                Height="36"
+                Width="60" Height="60"
                 Margin="12,0,0,0"
                 VerticalAlignment="Center"
                 ToolTip="VPN">
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="18">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="14" Opacity="{TemplateBinding Opacity}">
                             <materialDesign:PackIcon
-                                Width="26"
-                                Height="26"
+                                Width="32"
+                                Height="32"
                                 HorizontalAlignment="Center"
                                 VerticalAlignment="Center"
                                 Foreground="White"

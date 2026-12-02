@@ -12,6 +12,42 @@ public partial class ProfilesView
     private static Config _config;
     private static readonly string _tag = "ProfilesView";
 
+    private void GroupRightClick(object sender, MouseButtonEventArgs e)
+    {
+        if (ViewModel == null || e.OriginalSource is not DependencyObject source) return;
+        var container = ItemsControl.ContainerFromElement(lstGroup, source) as ListBoxItem;
+        if (container?.DataContext is not SubItem sub || string.IsNullOrEmpty(sub.Id) || FreeSubscription.IsFree(sub.Id)) return;
+        e.Handled = true;
+        var id = sub.Id;
+        var menu = new ContextMenu { PlacementTarget = container, Placement = PlacementMode.MousePoint };
+        void Add(string label, Func<Task> action)
+        {
+            var item = new MenuItem { Header = label };
+            item.Click += async (_, _) => { try { await action(); } catch { MessageBox.Show("Operation failed."); } };
+            menu.Items.Add(item);
+        }
+        Add("Rename", async () =>
+        {
+            var input = new TextBox { Text = sub.Remarks, Margin = new Thickness(0,0,0,12), MinWidth = 250 };
+            var ok = new Button { Content = "Save", IsDefault = true, Margin = new Thickness(0,4,0,0) };
+            var cancel = new Button { Content = "Cancel", IsCancel = true, Margin = new Thickness(0,4,0,0) };
+            var panel = new StackPanel { Margin = new Thickness(18) };
+            panel.Children.Add(input); panel.Children.Add(ok); panel.Children.Add(cancel);
+            var dialog = new Window { Title = "Rename group", Content = panel, SizeToContent = SizeToContent.WidthAndHeight, WindowStartupLocation = WindowStartupLocation.CenterOwner, Owner = Window.GetWindow(this), ResizeMode = ResizeMode.NoResize };
+            ok.Click += (_, _) => dialog.DialogResult = true;
+            if (dialog.ShowDialog() == true && !string.IsNullOrWhiteSpace(input.Text)) await ViewModel.ChangeGroupAsync(id, input.Text.Trim(), 0, false);
+        });
+        Add("Move Left", () => ViewModel.ChangeGroupAsync(id, null, -1, false));
+        Add("Move Right", () => ViewModel.ChangeGroupAsync(id, null, 1, false));
+        menu.Items.Add(new Separator());
+        Add("Delete", async () =>
+        {
+            if (MessageBox.Show("Delete this group and all its configurations?", "Delete group", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
+                await ViewModel.ChangeGroupAsync(id, null, 0, true);
+        });
+        menu.IsOpen = true;
+    }
+
     public ProfilesView()
     {
         InitializeComponent();

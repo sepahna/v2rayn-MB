@@ -270,10 +270,7 @@
                                 AutomationProperties.Name="{x:Static resx:ResUI.menuHelp}">
                                 <MenuItem.Header>
                                     <StackPanel Orientation="Horizontal">
-                                        <materialDesign:PackIcon
-                                            Margin="{StaticResource MarginRight8}"
-                                            VerticalAlignment="Center"
-                                            Kind="DotsHorizontal" /><TextBlock Text="Other" VerticalAlignment="Center" Visibility="{Binding IsChecked, ElementName=sidebarToggle, Converter={StaticResource BoolToVisConverter}}" />
+                                        <TextBlock Text="Others" VerticalAlignment="Center" />
                                         
                                         <materialDesign:PackIcon
                                             Margin="{StaticResource MarginLeft8}"
@@ -318,26 +315,25 @@
                             <MenuItem
                                 x:Name="menuClose"
                                 Padding="{StaticResource MarginLeftRight8}"
-                                AutomationProperties.Name="{x:Static resx:ResUI.menuClose}">
+                                AutomationProperties.Name="Exit">
                                 <MenuItem.Header>
                                     <StackPanel Orientation="Horizontal">
                                         <materialDesign:PackIcon
                                             Margin="{StaticResource MarginRight8}"
                                             VerticalAlignment="Center"
-                                            Kind="Minimize" />
-                                        <TextBlock Text="{x:Static resx:ResUI.menuClose}"  Visibility="{Binding IsChecked, ElementName=sidebarToggle, Converter={StaticResource BoolToVisConverter}}" />
+                                            Kind="Logout" />
+                                        <TextBlock Text="Exit"  Visibility="{Binding IsChecked, ElementName=sidebarToggle, Converter={StaticResource BoolToVisConverter}}" />
                                     </StackPanel>
                                 </MenuItem.Header>
                             </MenuItem>
                         </Menu>
 
-                        <materialDesign:PopupBox
-                            Padding="-2"
-                            HorizontalAlignment="Right"
-                            StaysOpen="True"
-                            Style="{StaticResource MaterialDesignToolForegroundPopupBox}">
-                            <ContentControl x:Name="pbTheme" />
-                        </materialDesign:PopupBox>
+                        <UniformGrid x:Name="appearanceLinks" Columns="4" Margin="4,4">
+<Button Tag="1" Click="Appearance_Click" ToolTip="Theme" AutomationProperties.Name="Theme" Margin="2" Padding="0" Height="34" Background="#232327" Foreground="#E6E6EB"><materialDesign:PackIcon Kind="ThemeLightDark" Width="20" Height="20"/></Button>
+<Button Tag="2" Click="Appearance_Click" ToolTip="Color" AutomationProperties.Name="Color" Margin="2" Padding="0" Height="34" Background="#232327" Foreground="#E6E6EB"><materialDesign:PackIcon Kind="PaletteOutline" Width="20" Height="20"/></Button>
+<Button Tag="3" Click="Appearance_Click" ToolTip="Font size" AutomationProperties.Name="Font size" Margin="2" Padding="0" Height="34" Background="#232327" Foreground="#E6E6EB"><materialDesign:PackIcon Kind="FormatSize" Width="20" Height="20"/></Button>
+<Button Tag="4" Click="Appearance_Click" ToolTip="Language" AutomationProperties.Name="Language" Margin="2" Padding="0" Height="34" Background="#232327" Foreground="#E6E6EB"><materialDesign:PackIcon Kind="Translate" Width="20" Height="20"/></Button>
+</UniformGrid>
 
                         <Button
                             x:Name="btnNewUpdate"
@@ -352,7 +348,11 @@
                 <ContentControl x:Name="contentHomeLine" DockPanel.Dock="Top" />
 
                 <ContentControl x:Name="contentStatusBarView" DockPanel.Dock="Bottom" />
-                <Button x:Name="btnToggleLog" DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="8,4" Content="{x:Static resx:ResUI.MsgInformationTitle}" Click="ToggleLog_Click" Style="{StaticResource DefButton}" />
+                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="8,4">
+<Button x:Name="btnToggleLog" Click="ToggleLog_Click" Style="{StaticResource DefButton}" Margin="3,0"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="ConsoleLine" Margin="0,0,6,0"/><TextBlock Text="Log"/></StackPanel></Button>
+<Button x:Name="btnQuickSubUpdate" Style="{StaticResource DefButton}" Margin="3,0"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Refresh" Margin="0,0,6,0"/><TextBlock Text="Update Sub"/></StackPanel></Button>
+<Button Click="QuickHelp_Click" Style="{StaticResource DefButton}" Margin="3,0"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="HelpCircleOutline" Margin="0,0,6,0"/><TextBlock Text="Help"/></StackPanel></Button>
+</StackPanel>
 
                 <Grid>
                     <Grid x:Name="gridMain" Visibility="Collapsed">
