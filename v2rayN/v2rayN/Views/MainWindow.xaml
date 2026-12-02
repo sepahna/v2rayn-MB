@@ -271,8 +271,8 @@
                                         <materialDesign:PackIcon
                                             Margin="{StaticResource MarginRight8}"
                                             VerticalAlignment="Center"
-                                            Kind="HelpCircleOutline" />
-                                        <TextBlock VerticalAlignment="Center" Text="{x:Static resx:ResUI.menuHelp}" />
+                                            Kind="DotsHorizontal" />
+                                        
                                         <materialDesign:PackIcon
                                             Margin="{StaticResource MarginLeft8}"
                                             VerticalAlignment="Center"
@@ -342,7 +342,7 @@
                             </MenuItem>
                         </Menu>
                         <Button
-                            x:Name="btnSiteBuy"
+                            x:Name="btnSiteBuy" Visibility="Collapsed"
                             Width="36"
                             Height="36"
                             Margin="{StaticResource MarginLeftRight4}"
@@ -352,7 +352,7 @@
                             <materialDesign:PackIcon Kind="CartOutline" />
                         </Button>
                         <Button
-                            x:Name="btnSiteChannel"
+                            x:Name="btnSiteChannel" Visibility="Collapsed"
                             Width="36"
                             Height="36"
                             Margin="{StaticResource MarginLeftRight4}"
@@ -362,7 +362,7 @@
                             <materialDesign:PackIcon Kind="Broadcast" />
                         </Button>
                         <Button
-                            x:Name="btnSiteVideo"
+                            x:Name="btnSiteVideo" Visibility="Collapsed"
                             Width="36"
                             Height="36"
                             Margin="{StaticResource MarginLeftRight4}"
@@ -409,6 +409,7 @@
                 <ContentControl x:Name="contentHomeLine" DockPanel.Dock="Top" />
 
                 <ContentControl x:Name="contentStatusBarView" DockPanel.Dock="Bottom" />
+                <Button x:Name="btnToggleLog" DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="8,4" Content="{x:Static resx:ResUI.MsgInformationTitle}" Click="ToggleLog_Click" Style="{StaticResource DefButton}" />
 
                 <Grid>
                     <Grid x:Name="gridMain" Visibility="Collapsed">

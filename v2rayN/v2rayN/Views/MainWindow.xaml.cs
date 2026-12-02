@@ -411,13 +411,43 @@ public partial class MainWindow
             ConfigHandler.SaveWindowSizeItem(_config, GetType().Name, Width, Height);
         }
 
-        if (_config.UiItem.MainGirdOrientation == EGirdOrientation.Horizontal)
+        if (_logOpen && _config.UiItem.MainGirdOrientation == EGirdOrientation.Horizontal)
         {
             ConfigHandler.SaveMainGirdHeight(_config, gridMain.ColumnDefinitions[0].ActualWidth, gridMain.ColumnDefinitions[2].ActualWidth);
         }
-        else if (_config.UiItem.MainGirdOrientation == EGirdOrientation.Vertical)
+        else if (_logOpen && _config.UiItem.MainGirdOrientation == EGirdOrientation.Vertical)
         {
             ConfigHandler.SaveMainGirdHeight(_config, gridMain1.RowDefinitions[0].ActualHeight, gridMain1.RowDefinitions[2].ActualHeight);
+        }
+    }
+
+    private bool _logOpen;
+
+    private void ToggleLog_Click(object sender, RoutedEventArgs e)
+    {
+        _logOpen = !_logOpen;
+        ApplyLogVisibility();
+    }
+
+    private void ApplyLogVisibility()
+    {
+        if (_config.UiItem.MainGirdOrientation == EGirdOrientation.Tab)
+        {
+            ViewModel.TabMainSelectedIndex = _logOpen ? 1 : 0;
+            return;
+        }
+        tabMain.Visibility = tabMain1.Visibility = _logOpen ? Visibility.Visible : Visibility.Collapsed;
+        gridMain.ColumnDefinitions[1].Width = new GridLength(_logOpen ? 10 : 0);
+        gridMain1.RowDefinitions[1].Height = new GridLength(_logOpen ? 10 : 0);
+        if (_logOpen)
+        {
+            gridMain.ColumnDefinitions[2].Width = new GridLength(1, GridUnitType.Star);
+            gridMain1.RowDefinitions[2].Height = new GridLength(1, GridUnitType.Star);
+        }
+        else
+        {
+            gridMain.ColumnDefinitions[2].Width = new GridLength(0);
+            gridMain1.RowDefinitions[2].Height = new GridLength(0);
         }
     }
 
@@ -491,6 +521,7 @@ public partial class MainWindow
         }
 
         RestoreUI();
+        ApplyLogVisibility();
     }
 
     private void AddHelpMenuItem()
