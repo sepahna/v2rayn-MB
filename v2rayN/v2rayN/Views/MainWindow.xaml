@@ -335,12 +335,7 @@
 <Button Tag="4" Click="Appearance_Click" ToolTip="Language" AutomationProperties.Name="Language" Margin="2" Padding="0" Height="34" Background="{DynamicResource BaraniCard}" Foreground="{DynamicResource BaraniText}"><materialDesign:PackIcon Kind="Translate" Width="20" Height="20"/></Button>
 </UniformGrid>
 
-                        <Button
-                            x:Name="btnNewUpdate"
-                            Margin="{StaticResource MarginLeftRight8}"
-                            Content="{x:Static resx:ResUI.menuNewUpdate}"
-                            Style="{StaticResource DefButton}"
-                            Visibility="Hidden" />
+
                     </ToolBar>
                 </ToolBarTray>
                 </DockPanel>
@@ -348,11 +343,12 @@
                 <ContentControl x:Name="contentHomeLine" DockPanel.Dock="Top" />
 
                 <ContentControl x:Name="contentStatusBarView" DockPanel.Dock="Bottom" />
-                <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="8,4">
+                <WrapPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="8,4" ItemHeight="36">
+<Button x:Name="btnNewUpdate" Style="{StaticResource DefButton}" Margin="3,0" Padding="8,0" Visibility="Collapsed" ToolTip="{x:Static resx:ResUI.menuNewUpdate}"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Update" Margin="0,0,6,0"/><TextBlock Text="{x:Static resx:ResUI.menuNewUpdate}"/></StackPanel></Button>
 <Button x:Name="btnToggleLog" Click="ToggleLog_Click" Style="{StaticResource DefButton}" Margin="3,0"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="ConsoleLine" Margin="0,0,6,0"/><TextBlock Text="Log"/></StackPanel></Button>
 <Button x:Name="btnQuickSubUpdate" Style="{StaticResource DefButton}" Margin="3,0"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="Refresh" Margin="0,0,6,0"/><TextBlock Text="Update Sub"/></StackPanel></Button>
 <Button Click="QuickHelp_Click" Style="{StaticResource DefButton}" Margin="3,0"><StackPanel Orientation="Horizontal"><materialDesign:PackIcon Kind="HelpCircleOutline" Margin="0,0,6,0"/><TextBlock Text="Help"/></StackPanel></Button>
-</StackPanel>
+</WrapPanel>
 
                 <Grid>
                     <Grid x:Name="gridMain" Visibility="Collapsed">

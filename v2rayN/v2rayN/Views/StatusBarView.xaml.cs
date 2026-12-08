@@ -5,6 +5,8 @@ namespace v2rayN.Views;
 public partial class StatusBarView
 {
     private static Config _config;
+    private readonly DispatcherTimer _trayStateTimer;
+    private System.Windows.Media.ImageSource? _lastTraySource;
 
     public StatusBarView()
     {
@@ -81,6 +83,16 @@ public partial class StatusBarView
             }).DisposeWith(disposables);
         });
 
+        // Keep the notification area synchronized even while the main window is hidden
+        // or reactive view activation has been suspended.
+        _trayStateTimer = new DispatcherTimer(DispatcherPriority.Background, Dispatcher)
+        {
+            Interval = TimeSpan.FromMilliseconds(500)
+        };
+        _trayStateTimer.Tick += (_, _) => { _ = RefreshIcon(); };
+        _trayStateTimer.Start();
+        if (Application.Current is { } app)
+            app.Exit += (_, _) => _trayStateTimer.Stop();
         _ = RefreshIcon();
     }
 
@@ -91,13 +103,21 @@ public partial class StatusBarView
             await Dispatcher.InvokeAsync(() => { _ = RefreshIcon(); });
             return;
         }
-        tbNotify.Icon = await WindowsManager.Instance.GetNotifyIcon(_config);
-        if (Application.Current?.MainWindow is { } window)
-            window.Icon = WindowsManager.Instance.GetAppIcon(_config);
+        // IconSource is the WPF dependency property that propagates the image to
+        // the native notification icon; assigning Icon directly bypasses that path.
+        var source = WindowsManager.Instance.GetAppIcon(_config);
+        if (!ReferenceEquals(_lastTraySource, source))
+        {
+            tbNotify.IconSource = source;
+            _lastTraySource = source;
+        }
+        if (Application.Current?.MainWindow is { } window && !ReferenceEquals(window.Icon, source))
+            window.Icon = source;
     }
 
     private async void menuExit_Click(object sender, RoutedEventArgs e)
     {
+        _trayStateTimer.Stop();
         tbNotify.Dispose();
         await AppManager.Instance.AppExitAsync(true);
     }
