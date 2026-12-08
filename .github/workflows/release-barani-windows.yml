@@ -44,7 +44,7 @@ jobs:
       - name: Upload stable candidate
         uses: actions/upload-artifact@v7
         with:
-          name: Barani-Windows-7.25.17-rc.3
+          name: Barani-Windows-7.25.17-rc.4
           path: |
             v2rayN-windows-64.zip
             SHA256SUMS.txt
@@ -52,8 +52,8 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: 7.25.17-rc.3
-          name: Barani Core 7.25.17 RC 3
+          tag_name: 7.25.17-rc.4
+          name: Barani Core 7.25.17 RC 4
           body: |
             نسخه ویندوز Barani Core بر پایه v2rayN
 

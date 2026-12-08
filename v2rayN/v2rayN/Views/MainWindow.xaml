@@ -40,14 +40,9 @@
             <DockPanel>
                 <DockPanel x:Name="sidebar" DockPanel.Dock="Left" Width="210" Background="{DynamicResource BaraniSidebar}" LastChildFill="True">
                     <ToggleButton x:Name="sidebarToggle" DockPanel.Dock="Top" IsChecked="True" Height="42" Click="SidebarToggle_Click" ToolTip="Menu"><materialDesign:PackIcon Kind="Menu" Width="22" Height="22"/></ToggleButton>
-                    <ToolBarTray Orientation="Vertical">
-                    <ToolBar Background="{DynamicResource BaraniSidebar}"
-                        HorizontalAlignment="Stretch"
-                        VerticalAlignment="Top"
-                        ClipToBounds="True"
-                        KeyboardNavigation.TabNavigation="Continue"
-                        Style="{StaticResource MaterialDesignToolBar}">
-                        <Menu Margin="0,1" Style="{StaticResource ToolbarMenu}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,0,0,4" CanContentScroll="False">
+                    <StackPanel Background="{DynamicResource BaraniSidebar}" HorizontalAlignment="Stretch" KeyboardNavigation.TabNavigation="Continue">
+                        <Menu Margin="0,1" Background="Transparent" HorizontalAlignment="Stretch">
                             <MenuItem Padding="{StaticResource MarginLeftRight8}" AutomationProperties.Name="{x:Static resx:ResUI.menuServers}">
                                 <MenuItem.Header>
                                     <StackPanel Orientation="Horizontal">
@@ -59,7 +54,7 @@
                                         <materialDesign:PackIcon
                                             Margin="{StaticResource MarginLeft8}"
                                             VerticalAlignment="Center"
-                                            Kind="ChevronDown" />
+                                            Kind="ChevronDown" Visibility="{Binding IsChecked, ElementName=sidebarToggle, Converter={StaticResource BoolToVisConverter}}" />
                                     </StackPanel>
                                 </MenuItem.Header>
                                 <MenuItem
@@ -150,7 +145,7 @@
                             </MenuItem>
                         </Menu>
                         <Separator />
-                        <Menu Margin="0,1" Style="{StaticResource ToolbarMenu}">
+                        <Menu Margin="0,1" Background="Transparent" HorizontalAlignment="Stretch">
                             <MenuItem Padding="{StaticResource MarginLeftRight8}" AutomationProperties.Name="{x:Static resx:ResUI.menuSubscription}">
                                 <MenuItem.Header>
                                     <StackPanel Orientation="Horizontal">
@@ -162,7 +157,7 @@
                                         <materialDesign:PackIcon
                                             Margin="{StaticResource MarginLeft8}"
                                             VerticalAlignment="Center"
-                                            Kind="ChevronDown" />
+                                            Kind="ChevronDown" Visibility="{Binding IsChecked, ElementName=sidebarToggle, Converter={StaticResource BoolToVisConverter}}" />
                                     </StackPanel>
                                 </MenuItem.Header>
                                 <MenuItem
@@ -189,7 +184,7 @@
                             </MenuItem>
                         </Menu>
                         <Separator />
-                        <Menu Margin="0,1" Style="{StaticResource ToolbarMenu}">
+                        <Menu Margin="0,1" Background="Transparent" HorizontalAlignment="Stretch">
                             <MenuItem Padding="{StaticResource MarginLeftRight8}" AutomationProperties.Name="{x:Static resx:ResUI.menuSetting}">
                                 <MenuItem.Header>
                                     <StackPanel Orientation="Horizontal">
@@ -201,7 +196,7 @@
                                         <materialDesign:PackIcon
                                             Margin="{StaticResource MarginLeft8}"
                                             VerticalAlignment="Center"
-                                            Kind="ChevronDown" />
+                                            Kind="ChevronDown" Visibility="{Binding IsChecked, ElementName=sidebarToggle, Converter={StaticResource BoolToVisConverter}}" />
                                     </StackPanel>
                                 </MenuItem.Header>
                                 <MenuItem
@@ -263,19 +258,20 @@
                             </MenuItem>
                         </Menu>
                         <Separator />
-                        <Menu Margin="0,1" Style="{StaticResource ToolbarMenu}">
+                        <Menu Margin="0,1" Background="Transparent" HorizontalAlignment="Stretch">
                             <MenuItem
                                 x:Name="menuHelp"
+                                ToolTip="Others"
                                 Padding="{StaticResource MarginLeftRight8}"
                                 AutomationProperties.Name="{x:Static resx:ResUI.menuHelp}">
                                 <MenuItem.Header>
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="Others" VerticalAlignment="Center" />
+                                        <materialDesign:PackIcon Kind="DotsHorizontal" Width="18" Height="18"><materialDesign:PackIcon.Style><Style TargetType="materialDesign:PackIcon"><Setter Property="Visibility" Value="Visible"/><Style.Triggers><DataTrigger Binding="{Binding IsChecked, ElementName=sidebarToggle}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></materialDesign:PackIcon.Style></materialDesign:PackIcon><TextBlock Text="Others" VerticalAlignment="Center" Visibility="{Binding IsChecked, ElementName=sidebarToggle, Converter={StaticResource BoolToVisConverter}}" />
                                         
                                         <materialDesign:PackIcon
                                             Margin="{StaticResource MarginLeft8}"
                                             VerticalAlignment="Center"
-                                            Kind="ChevronDown" />
+                                            Kind="ChevronDown" Visibility="{Binding IsChecked, ElementName=sidebarToggle, Converter={StaticResource BoolToVisConverter}}" />
                                     </StackPanel>
                                 </MenuItem.Header>
                                 <MenuItem x:Name="menuImportGuide" Header="Import configuration / راهنمای کانفیگ" Click="ImportGuide_Click" />
@@ -286,7 +282,7 @@
                             </MenuItem>
                         </Menu>
                         <Separator />
-                        <Menu Margin="0,1" Style="{StaticResource ToolbarMenu}">
+                        <Menu Margin="0,1" Background="Transparent" HorizontalAlignment="Stretch">
                             <MenuItem
                                 x:Name="menuReload"
                                 Padding="{StaticResource MarginLeftRight8}"
@@ -311,7 +307,7 @@
 <Button x:Name="btnSiteBuy" ToolTip="Buy" AutomationProperties.Name="Buy" Margin="3" Height="36" Padding="0" Background="{DynamicResource BaraniCard}" BorderBrush="{DynamicResource BaraniBorder}" BorderThickness="1" Foreground="{DynamicResource BaraniText}"><materialDesign:PackIcon Kind="CartOutline" Width="20" Height="20"/></Button>
 <Button x:Name="btnSiteAccount" ToolTip="Account" AutomationProperties.Name="Account" Margin="3" Height="36" Padding="0" Background="{DynamicResource BaraniCard}" BorderBrush="{DynamicResource BaraniBorder}" BorderThickness="1" Foreground="{DynamicResource BaraniText}"><materialDesign:PackIcon Kind="AccountCircleOutline" Width="20" Height="20"/></Button>
 </UniformGrid><Separator />
-                        <Menu Margin="0,1" Style="{StaticResource ToolbarMenu}">
+                        <Menu Margin="0,1" Background="Transparent" HorizontalAlignment="Stretch">
                             <MenuItem
                                 x:Name="menuClose"
                                 Padding="{StaticResource MarginLeftRight8}"
@@ -336,8 +332,8 @@
 </UniformGrid>
 
 
-                    </ToolBar>
-                </ToolBarTray>
+                    </StackPanel>
+                    </ScrollViewer>
                 </DockPanel>
 
                 <ContentControl x:Name="contentHomeLine" DockPanel.Dock="Top" />
