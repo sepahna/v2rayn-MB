@@ -62,6 +62,8 @@ public partial class MainWindow
         StateChanged += (_, _) => StartupWindowDiagnostic($"STATE CHANGED: {WindowState}");
 
         _config = AppManager.Instance.Config;
+        SourceInitialized += (_, _) => WindowsUtils.SetDarkBorder(this, _config.UiItem.CurrentTheme);
+        ContentRendered += (_, _) => WindowsUtils.SetDarkBorder(this, _config.UiItem.CurrentTheme);
         ThreadPool.RegisterWaitForSingleObject(App.ProgramStarted, OnProgramStarted, null, -1, false);
 
         App.Current.SessionEnding += Current_SessionEnding;

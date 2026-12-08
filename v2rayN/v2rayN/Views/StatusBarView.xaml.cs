@@ -6,7 +6,8 @@ public partial class StatusBarView
 {
     private static Config _config;
     private readonly DispatcherTimer _trayStateTimer;
-    private System.Windows.Media.ImageSource? _lastTraySource;
+    private IntPtr _lastTrayHandle;
+    private bool _trayStopped;
 
     public StatusBarView()
     {
@@ -103,20 +104,33 @@ public partial class StatusBarView
             await Dispatcher.InvokeAsync(() => { _ = RefreshIcon(); });
             return;
         }
-        // IconSource is the WPF dependency property that propagates the image to
-        // the native notification icon; assigning Icon directly bypasses that path.
-        var source = WindowsManager.Instance.GetAppIcon(_config);
-        if (!ReferenceEquals(_lastTraySource, source))
+        if (_trayStopped) return;
+        // Update the native Shell icon directly. Never assign the shared icons to
+        // H.NotifyIcon.Icon: its property callback disposes the previous icon.
+        try
         {
-            tbNotify.IconSource = source;
-            _lastTraySource = source;
+            var icon = await WindowsManager.Instance.GetNotifyIcon(_config);
+            var handle = icon.Handle;
+            if (!tbNotify.IsCreated) tbNotify.ForceCreate(enablesEfficiencyMode: false);
+            if (_lastTrayHandle != handle || tbNotify.TrayIcon.Icon != handle)
+            {
+                if (tbNotify.UpdateIcon(icon)) _lastTrayHandle = handle;
+                else _lastTrayHandle = IntPtr.Zero; // retry on next tick
+            }
         }
+        catch (Exception ex)
+        {
+            _lastTrayHandle = IntPtr.Zero;
+            ServiceLib.Common.Logging.SaveLog("TrayIconRefresh", ex);
+        }
+        var source = WindowsManager.Instance.GetAppIcon(_config);
         if (Application.Current?.MainWindow is { } window && !ReferenceEquals(window.Icon, source))
             window.Icon = source;
     }
 
     private async void menuExit_Click(object sender, RoutedEventArgs e)
     {
+        _trayStopped = true;
         _trayStateTimer.Stop();
         tbNotify.Dispose();
         await AppManager.Instance.AppExitAsync(true);

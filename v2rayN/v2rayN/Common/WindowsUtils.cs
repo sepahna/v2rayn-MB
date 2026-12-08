@@ -70,6 +70,21 @@ internal static partial class WindowsUtils
         var attributeSize = (uint)Marshal.SizeOf(attribute);
         DwmSetWindowAttribute(hWnd, DWMWINDOWATTRIBUTE.DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1, ref attribute, attributeSize);
         DwmSetWindowAttribute(hWnd, DWMWINDOWATTRIBUTE.DWMWA_USE_IMMERSIVE_DARK_MODE, ref attribute, attributeSize);
+
+        // Windows 11 supports explicit native caption colors. Reset to the OS
+        // defaults in light mode. Native caption buttons, Snap and system menu remain intact.
+        if (OperatingSystem.IsWindowsVersionAtLeast(10, 0, 22000))
+        {
+            int caption = dark ? 0x00161414 : -1;
+            int text = dark ? 0x00F2EEEE : -1;
+            int border = dark ? 0x00312C2C : -1;
+            DwmSetWindowAttribute(hWnd, DWMWINDOWATTRIBUTE.DWMWA_CAPTION_COLOR, ref caption, attributeSize);
+            DwmSetWindowAttribute(hWnd, DWMWINDOWATTRIBUTE.DWMWA_TEXT_COLOR, ref text, attributeSize);
+            DwmSetWindowAttribute(hWnd, DWMWINDOWATTRIBUTE.DWMWA_BORDER_COLOR, ref border, attributeSize);
+        }
+        // Recalculate and repaint the non-client area without moving or resizing.
+        SetWindowPos(hWnd, IntPtr.Zero, 0, 0, 0, 0, 0x0037);
+        RedrawWindow(hWnd, IntPtr.Zero, IntPtr.Zero, 0x0501);
     }
 
     private static bool IsDarkTheme()
@@ -80,6 +95,11 @@ internal static partial class WindowsUtils
         return value == 0;
     }
 
+    [DllImport("user32.dll")]
+    private static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+    [DllImport("user32.dll")]
+    private static extern bool RedrawWindow(IntPtr hwnd, IntPtr rect, IntPtr region, uint flags);
+
     #region Windows API
 
     [Flags]
@@ -87,6 +107,9 @@ internal static partial class WindowsUtils
     {
         DWMWA_USE_IMMERSIVE_DARK_MODE_BEFORE_20H1 = 19,
         DWMWA_USE_IMMERSIVE_DARK_MODE = 20,
+        DWMWA_BORDER_COLOR = 34,
+        DWMWA_CAPTION_COLOR = 35,
+        DWMWA_TEXT_COLOR = 36,
     }
 
     #endregion Windows API
