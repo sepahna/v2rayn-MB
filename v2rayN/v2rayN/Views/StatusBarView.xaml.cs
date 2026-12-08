@@ -69,6 +69,11 @@ public partial class StatusBarView
                 interaction.SetOutput(RxVoid.Default);
             }).DisposeWith(disposables);
 
+            // The TUN switch does not necessarily change the system-proxy mode.
+            ViewModel.WhenAnyValue(vm => vm.HomeConnected, vm => vm.BlSystemProxyPac)
+                .Subscribe(state => { _ = RefreshIcon(); })
+                .DisposeWith(disposables);
+
             ViewModel.DispatcherRefreshIconInteraction.RegisterHandler(interaction =>
             {
                 Application.Current?.Dispatcher.Invoke(async () => await RefreshIcon(), DispatcherPriority.Normal);
@@ -81,8 +86,14 @@ public partial class StatusBarView
 
     private async Task RefreshIcon()
     {
+        if (!Dispatcher.CheckAccess())
+        {
+            await Dispatcher.InvokeAsync(() => { _ = RefreshIcon(); });
+            return;
+        }
         tbNotify.Icon = await WindowsManager.Instance.GetNotifyIcon(_config);
-        Application.Current.MainWindow?.Icon = WindowsManager.Instance.GetAppIcon(_config);
+        if (Application.Current?.MainWindow is { } window)
+            window.Icon = WindowsManager.Instance.GetAppIcon(_config);
     }
 
     private async void menuExit_Click(object sender, RoutedEventArgs e)

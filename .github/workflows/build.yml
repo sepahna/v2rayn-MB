@@ -111,6 +111,11 @@ jobs:
       shell: pwsh
       run: dotnet run --project ./qa/TrafficChecks/TrafficChecks.csproj -c Release
 
+    - name: Free subscription database regression tests
+      if: inputs.target == 'windows' && matrix.arch == 'x64'
+      shell: pwsh
+      run: dotnet run --project ./qa/FreeRefreshChecks/FreeRefreshChecks.csproj -c Release
+
     - name: Build AmazTool
       shell: bash
       working-directory: ./v2rayN

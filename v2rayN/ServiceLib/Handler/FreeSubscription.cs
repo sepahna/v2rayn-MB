@@ -64,6 +64,32 @@ public static class FreeSubscription
         }
     }
 
+    // Internal subscription maintenance only. Never use this for user-driven deletion.
+    public static async Task RemovePreviousProfilesAsync(IEnumerable<ProfileItem> previous)
+    {
+        var old = previous.Where(p => IsFree(p.Subid) && !string.IsNullOrEmpty(p.IndexId))
+            .DistinctBy(p => p.IndexId).ToList();
+        if (old.Count == 0) return;
+
+        // A single atomic SQL statement restricted to the built-in group and snapshot IDs.
+        static string Literal(string value) => "'" + value.Replace("'", "''") + "'";
+        var ids = string.Join(",", old.Select(p => Literal(p.IndexId)));
+        await SQLiteHelper.Instance.ExecuteAsync(
+            $"DELETE FROM ProfileItem WHERE Subid = {Literal(Global.FreeSubscriptionId)} AND IndexId IN ({ids})");
+
+        // Custom files have unique generated names. Never remove a file still referenced by a profile.
+        foreach (var item in old.Where(p => p.ConfigType is EConfigType.Custom or EConfigType.Outbound))
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(item.Address) || Path.GetFileName(item.Address) != item.Address) continue;
+                if (await SQLiteHelper.Instance.TableAsync<ProfileItem>().Where(p => p.Address == item.Address).CountAsync() == 0)
+                    File.Delete(Utils.GetConfigPath(item.Address));
+            }
+            catch (Exception ex) { Logging.SaveLog("FreeSubscriptionCleanup", ex); }
+        }
+    }
+
     private static void StartupDiagnostic(string message)
     {
         try

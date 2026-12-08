@@ -9,90 +9,54 @@ public sealed class WindowsManager
     public static WindowsManager Instance => instance.Value;
     private static readonly string _tag = "WindowsHandler";
 
-    public async Task<Icon> GetNotifyIcon(Config config)
+    // Both states use the original Barani mark, not unrelated system icons.
+    private static readonly Lazy<Icon> ConnectedIcon = new(CreateConnectedIcon);
+    private static readonly Lazy<System.Windows.Media.ImageSource> ConnectedWindowIcon = new(() =>
+        ToWindowIcon(ConnectedIcon.Value));
+    private static readonly Lazy<System.Windows.Media.ImageSource> DisconnectedWindowIcon = new(() =>
+        ToWindowIcon(Properties.Resources.NotifyIcon1));
+
+    private static bool IsEnabled(Config config) =>
+        config.TunModeItem.EnableTun ||
+        config.SystemProxyItem.SysProxyType is ESysProxyType.ForcedChange or ESysProxyType.Pac;
+
+    public Task<Icon> GetNotifyIcon(Config config) =>
+        Task.FromResult(IsEnabled(config) ? ConnectedIcon.Value : Properties.Resources.NotifyIcon1);
+
+    public System.Windows.Media.ImageSource GetAppIcon(Config config) =>
+        IsEnabled(config) ? ConnectedWindowIcon.Value : DisconnectedWindowIcon.Value;
+
+    private static System.Windows.Media.ImageSource ToWindowIcon(Icon icon)
     {
+        var source = System.Windows.Interop.Imaging.CreateBitmapSourceFromHIcon(
+            icon.Handle, System.Windows.Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
+        source.Freeze();
+        return source;
+    }
+
+    private static Icon CreateConnectedIcon()
+    {
+        using var bitmap = Properties.Resources.NotifyIcon1.ToBitmap();
+        for (var y = 0; y < bitmap.Height; y++)
+        for (var x = 0; x < bitmap.Width; x++)
+        {
+            var pixel = bitmap.GetPixel(x, y);
+            if (pixel.A == 0 || pixel.R <= pixel.G + 12 || pixel.R <= pixel.B + 12) continue;
+            // Swap the red accent to green; retain alpha, neutral details and shading.
+            bitmap.SetPixel(x, y, Color.FromArgb(pixel.A, pixel.G, pixel.R, pixel.B));
+        }
+        var handle = bitmap.GetHicon();
         try
         {
-            var index = (int)config.SystemProxyItem.SysProxyType;
-
-            //Load from routing setting
-            var createdIcon = await GetNotifyIcon4Routing(config);
-            if (createdIcon != null)
-            {
-                return createdIcon;
-            }
-
-            //Load from local file
-            var fileName = Utils.GetPath($"NotifyIcon{index + 1}.ico");
-            if (File.Exists(fileName))
-            {
-                return new Icon(fileName);
-            }
-            return index switch
-            {
-                0 => Properties.Resources.NotifyIcon1,
-                1 => Properties.Resources.NotifyIcon2,
-                2 => Properties.Resources.NotifyIcon3,
-                3 => Properties.Resources.NotifyIcon4,
-                _ => Properties.Resources.NotifyIcon1, // default
-            };
+            using var borrowed = Icon.FromHandle(handle);
+            return (Icon)borrowed.Clone();
         }
-        catch (Exception ex)
-        {
-            Logging.SaveLog(_tag, ex);
-            return Properties.Resources.NotifyIcon1;
-        }
+        finally { DestroyIcon(handle); }
     }
 
-    public System.Windows.Media.ImageSource GetAppIcon(Config config)
-    {
-        var index = (int)config.SystemProxyItem.SysProxyType + 1;
-        return BitmapFrame.Create(new Uri($"pack://application:,,,/Resources/NotifyIcon{index}.ico", UriKind.RelativeOrAbsolute));
-    }
-
-    private async Task<Icon?> GetNotifyIcon4Routing(Config config)
-    {
-        try
-        {
-            var item = await ConfigHandler.GetDefaultRouting(config);
-            if (item == null || item.CustomIcon.IsNullOrEmpty() || !File.Exists(item.CustomIcon))
-            {
-                return null;
-            }
-
-            var color = ColorTranslator.FromHtml("#3399CC");
-            var index = (int)config.SystemProxyItem.SysProxyType;
-            if (index > 0)
-            {
-                color = (new[] { Color.Red, Color.Purple, Color.DarkGreen, Color.Orange, Color.DarkSlateBlue, Color.RoyalBlue })[index - 1];
-            }
-
-            var width = 128;
-            var height = 128;
-
-            Bitmap bitmap = new(width, height);
-            var graphics = Graphics.FromImage(bitmap);
-            SolidBrush drawBrush = new(color);
-
-            graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
-            //graphics.FillRectangle(drawBrush, new Rectangle(0, 0, width, height));
-            graphics.DrawImage(new Bitmap(item.CustomIcon), 0, 0, width, height);
-            graphics.FillEllipse(drawBrush, width / 2, width / 2, width / 2, width / 2);
-
-            var createdIcon = Icon.FromHandle(bitmap.GetHicon());
-
-            drawBrush.Dispose();
-            graphics.Dispose();
-            bitmap.Dispose();
-
-            return createdIcon;
-        }
-        catch (Exception ex)
-        {
-            Logging.SaveLog(_tag, ex);
-            return null;
-        }
-    }
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    private static extern bool DestroyIcon(IntPtr handle);
 
     public void RegisterGlobalHotkey(Config config, Action<EGlobalHotkey> handler, Action<bool, string>? update)
     {

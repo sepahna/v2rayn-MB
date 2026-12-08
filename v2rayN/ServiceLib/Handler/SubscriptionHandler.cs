@@ -2,7 +2,16 @@ namespace ServiceLib.Handler;
 
 public static class SubscriptionHandler
 {
+    private static readonly SemaphoreSlim UpdateGate = new(1, 1);
+
     public static async Task UpdateProcess(Config config, string subId, bool blProxy, Func<bool, string, Task> updateFunc)
+    {
+        await UpdateGate.WaitAsync();
+        try { await UpdateProcessCore(config, subId, blProxy, updateFunc); }
+        finally { UpdateGate.Release(); }
+    }
+
+    private static async Task UpdateProcessCore(Config config, string subId, bool blProxy, Func<bool, string, Task> updateFunc)
     {
         await updateFunc?.Invoke(false, ResUI.MsgUpdateSubscriptionStart);
         var subItem = await AppManager.Instance.SubItems();

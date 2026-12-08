@@ -1,37 +1,14 @@
-name: release Barani Windows
+name: Barani Windows hotfix
 
 on:
   push:
-    branches: [windows-ui-next]
+    branches: [windows-hotfix-7.25.17]
   workflow_dispatch:
-    inputs:
-      release_tag:
-        description: Release tag (for example 1.0.0)
-        required: true
-        type: string
-        default: "1.0.0"
-
 permissions:
   contents: write
   actions: read
-
 jobs:
-  publish-approved:
-    if: github.event_name == 'push' && github.event.head_commit.message == 'Publish approved Barani 7.25.16'
-    runs-on: ubuntu-latest
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-    steps:
-      - name: Verify and publish the existing approved draft
-        shell: bash
-        run: |
-          set -euo pipefail
-          gh api repos/$GH_REPO/actions/runs/46883014878 | jq -e '.conclusion == "success" and .head_sha == "7a69841ba9712fea38007ff19a727a953be1953b"'
-          gh api repos/$GH_REPO/releases/466290498 | jq -e '.draft == true and .tag_name == "7.25.16" and .target_commitish == "7a69841ba9712fea38007ff19a727a953be1953b" and any(.assets[]; .name == "v2rayN-windows-64.zip" and .size == 161007143) and any(.assets[]; .name == "SHA256SUMS.txt")'
-          gh api --method PATCH repos/$GH_REPO/releases/466290498 -F draft=false -F prerelease=false -f make_latest=true | jq -e '.draft == false and .prerelease == false and .tag_name == "7.25.16"'
   build:
-    if: github.event.head_commit.message != 'Publish approved Barani 7.25.16'
     uses: ./.github/workflows/build.yml
     with:
       target: windows
@@ -67,7 +44,7 @@ jobs:
       - name: Upload stable candidate
         uses: actions/upload-artifact@v7
         with:
-          name: Barani-Windows-7.25.16
+          name: Barani-Windows-7.25.17
           path: |
             v2rayN-windows-64.zip
             SHA256SUMS.txt
@@ -75,8 +52,8 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: 7.25.16
-          name: Barani Core 7.25.16
+          tag_name: 7.25.17-rc.1
+          name: Barani Core 7.25.17 RC 1
           body: |
             نسخه ویندوز Barani Core بر پایه v2rayN
 
@@ -87,8 +64,8 @@ jobs:
           files: |
             v2rayN-windows-64.zip
             SHA256SUMS.txt
-          draft: true
-          prerelease: false
+          draft: false
+          prerelease: true
           make_latest: false
           target_commitish: ${{ github.sha }}
           generate_release_notes: true

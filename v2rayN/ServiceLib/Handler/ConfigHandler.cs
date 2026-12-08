@@ -2224,7 +2224,16 @@ public static class ConfigHandler
 
         if (counter > 0 && lstOriSub is { Count: > 0 })
         {
-            await RemoveServers(config, lstOriSub.Where(item => item.IsSub).ToList());
+            if (FreeSubscription.IsFree(subid))
+            {
+                // User deletion protection must not block an authoritative successful refresh.
+                // Delete only the old snapshot, never the newly imported profiles.
+                await FreeSubscription.RemovePreviousProfilesAsync(lstOriSub);
+            }
+            else
+            {
+                await RemoveServers(config, lstOriSub.Where(item => item.IsSub).ToList());
+            }
         }
 
         //Select active node
